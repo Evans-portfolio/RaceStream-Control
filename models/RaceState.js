@@ -18,7 +18,7 @@ class RaceState {
         this.raceStartTime = null;
         this.raceDurationMs = config.RACE_DURATION_MS;
     }
-
+  
     // Get complete state snapshot for clients
     getState() {
         return {
