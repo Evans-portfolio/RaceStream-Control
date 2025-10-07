@@ -23,7 +23,7 @@ A real-time racetrack management system built with Node.js and Socket.IO for man
 
 4. **Set up environment variables**
    ```bash
-   # Copy the example environment file
+   # Create .env file
    cp .env.example .env
    
    # Edit .env with your preferred access keys
@@ -43,6 +43,223 @@ A real-time racetrack management system built with Node.js and Socket.IO for man
    - Open your browser and go to `http://localhost:3000`
    - You'll see a list of all available interfaces
 
+---
+
+## ⚙️ Environment Configuration
+
+### Understanding Development vs Production Mode
+
+This system has two operating modes that affect race duration and system behavior:
+
+| Feature | Development Mode | Production Mode |
+|---------|-----------------|-----------------|
+| **Race Duration** | 1 minute (testing) | 10 minutes (real races) |
+| **Command** | `npm run dev` | `npm start` |
+| **Use Case** | Testing/Development | Live racing events |
+| **Error Messages** | Detailed (with stack traces) | Minimal (for security) |
+| **Admin Endpoints** | Available | Disabled |
+
+### Setting Up Your Environment
+
+#### 1. Configure `.env` File
+
+Create a `.env` file in the project root with these variables:
+
+```bash
+# Access Keys (Change these for security!)
+RECEPTIONIST_KEY=your_receptionist_key
+OBSERVER_KEY=your_observer_key
+SAFETY_KEY=your_safety_key
+
+# Server Configuration
+PORT=3000
+
+# IMPORTANT: Do NOT set NODE_ENV here!
+# Let package.json scripts control the environment
+```
+
+**⚠️ Important:** Do NOT include `NODE_ENV` in your `.env` file. The npm scripts will set this automatically.
+
+#### 2. Verify `package.json` Scripts
+
+Your `package.json` should have these scripts:
+
+```json
+"scripts": {
+    "start": "NODE_ENV=production node server.js",
+    "dev": "NODE_ENV=development nodemon server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+}
+```
+
+If they're missing the `NODE_ENV=` part, update them:
+
+```bash
+nano package.json
+```
+
+Add `NODE_ENV=production` to the start script and `NODE_ENV=development` to the dev script.
+
+#### 3. Verify `config.js`
+
+Your `config/config.js` should have conditional race duration:
+
+```javascript
+const config = {
+  // Race timing configuration
+  RACE_DURATION_MS: process.env.NODE_ENV === 'development' ? 60 * 1000 : 10 * 60 * 1000, // 1 min dev, 10 min prod
+  
+  // ... rest of configuration
+};
+```
+
+If it's hard-coded to `10 * 60 * 1000`, update it to the conditional version above.
+
+### Running in Different Modes
+
+#### Development Mode (1-minute races)
+
+Perfect for testing and development:
+
+```bash
+npm run dev
+```
+
+**What you'll see:**
+```
+⚡ Environment: development
+⏱️  Race duration: 1 minutes
+```
+
+**Features:**
+- ✅ Fast 1-minute races for quick testing
+- ✅ Detailed error messages with stack traces
+- ✅ Admin endpoints enabled (`/api/admin/reset`)
+- ✅ Auto-restart on file changes (nodemon)
+
+#### Production Mode (10-minute races)
+
+For actual race events:
+
+```bash
+npm start
+```
+
+**What you'll see:**
+```
+⚡ Environment: production
+⏱️  Race duration: 10 minutes
+```
+
+**Features:**
+- ✅ Full 10-minute races
+- ✅ Minimal error messages (security)
+- ✅ Admin endpoints disabled
+- ✅ Optimized for real-world use
+
+### Troubleshooting Environment Issues
+
+#### Problem: `npm start` shows development mode
+
+**Symptoms:**
+```
+⚡ Environment: development
+⏱️  Race duration: 1 minutes
+```
+
+**Cause:** Your `.env` file has `NODE_ENV=development`
+
+**Solution:**
+```bash
+# Remove NODE_ENV from .env
+nano .env
+# Delete the line: NODE_ENV=development
+```
+
+#### Problem: Race duration doesn't change between modes
+
+**Symptoms:**
+- `npm run dev` shows 10 minutes
+- `npm start` shows 10 minutes
+
+**Cause:** `config.js` is hard-coded
+
+**Solution:**
+```bash
+# Edit config.js
+nano config/config.js
+
+# Change from:
+RACE_DURATION_MS: 10 * 60 * 1000,
+
+# To:
+RACE_DURATION_MS: process.env.NODE_ENV === 'development' ? 60 * 1000 : 10 * 60 * 1000,
+```
+
+#### Problem: Scripts don't set NODE_ENV
+
+**Symptoms:**
+- Environment always shows "development"
+- Can't switch between modes
+
+**Cause:** `package.json` scripts are missing `NODE_ENV=`
+
+**Solution:**
+```bash
+# Edit package.json
+nano package.json
+
+# Update scripts section:
+"scripts": {
+    "start": "NODE_ENV=production node server.js",
+    "dev": "NODE_ENV=development nodemon server.js"
+}
+```
+
+### Verifying Your Setup
+
+Run these commands to verify everything is configured correctly:
+
+```bash
+# 1. Check .env file (should NOT have NODE_ENV)
+cat .env | grep NODE_ENV
+# Should return nothing or error
+
+# 2. Check package.json scripts
+cat package.json | grep -A 2 '"scripts"'
+# Should show NODE_ENV= in start and dev scripts
+
+# 3. Check config.js
+cat config/config.js | grep RACE_DURATION_MS
+# Should show the conditional (ternary) version
+
+# 4. Test development mode
+npm run dev
+# Should show: "Environment: development" and "1 minutes"
+
+# 5. Test production mode
+npm start
+# Should show: "Environment: production" and "10 minutes"
+```
+
+### Quick Setup Script
+
+Run this to auto-configure everything:
+
+```bash
+# Remove NODE_ENV from .env if it exists
+grep -v "NODE_ENV" .env > .env.tmp && mv .env.tmp .env
+
+# Verify config is correct
+echo "Checking configuration..."
+cat config/config.js | grep -q "process.env.NODE_ENV === 'development'" && echo "✅ config.js is correct" || echo "❌ config.js needs fixing"
+cat package.json | grep -q "NODE_ENV=production" && echo "✅ package.json is correct" || echo "❌ package.json needs fixing"
+
+echo "Setup complete! Try: npm run dev"
+```
+
+---
+
 ## 🔐 Access Keys
 
 The system uses environment variables for security. Set these in your `.env` file:
@@ -57,6 +274,10 @@ SAFETY_KEY=your_safety_key
 - Receptionist: `demo_receptionist_123`
 - Observer: `demo_observer_456`
 - Safety Official: `demo_safety_789`
+
+**⚠️ Security Warning:** Change these keys before deploying to production!
+
+---
 
 ## 🖥️ System Interfaces
 
@@ -95,6 +316,8 @@ SAFETY_KEY=your_safety_key
    - Full-screen flag display
    - Changes color based on race mode
 
+---
+
 ## 📱 User Guide
 
 ### How to Use the System
@@ -111,7 +334,7 @@ SAFETY_KEY=your_safety_key
 
 1. Go to `/race-control` and enter the safety password
 2. You'll see the next race ready to start
-3. Click "Start Race" to begin the 10-minute (or 1-minute in dev) timer
+3. Click "Start Race" to begin the timer
 4. Race mode changes to "Safe" (green flag)
 
 #### 3. Controlling the Race (Safety Official)
@@ -141,6 +364,8 @@ During the race, you can change modes:
 2. Click "End Race Session" once all cars return to pit lane
 3. System prepares for the next race
 
+---
+
 ## 🛠️ Technical Details
 
 ### Architecture
@@ -159,6 +384,8 @@ During the race, you can change modes:
 - Password protection for employee interfaces
 - 500ms delay on incorrect passwords
 - Environment variable-based access keys
+
+---
 
 ## 🔧 Development
 
@@ -184,12 +411,14 @@ beachside-racetrack/
 3. **Styling**: Add CSS to files in `public/css/`
 4. **Real-time updates**: Use Socket.IO events
 
+---
+
 ## 🐛 Troubleshooting
 
 ### Common Issues
 
 1. **Server won't start**
-   - Check that all environment variables are set
+   - Check that all environment variables are set in `.env`
    - Ensure Node.js version is 16 or higher
    - Run `npm install` to install dependencies
 
@@ -208,12 +437,18 @@ beachside-racetrack/
    - Ensure Socket.IO connection is established
    - Try refreshing the page
 
+5. **Wrong race duration**
+   - See the Environment Configuration section above
+   - Verify your `.env`, `package.json`, and `config.js` files
+
 ### Development Tips
 
 - Use `npm run dev` for faster development (1-minute races)
 - Check browser console for JavaScript errors
 - Monitor server console for Socket.IO connection logs
 - Use multiple browser tabs to test different interfaces simultaneously
+
+---
 
 ## 📄 License
 
@@ -222,6 +457,7 @@ This project is for educational and demonstration purposes.
 ---
 
 **Need Help?** 
+- Check the Environment Configuration section above
 - Check the browser console for errors
 - Look at server console logs
 - Ensure all environment variables are properly set
