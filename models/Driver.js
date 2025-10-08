@@ -253,6 +253,12 @@ class Driver {
         driver.lastLapTime = data.lastLapTime || null;
         driver.lastLapTimestamp = data.lastLapTimestamp || null;
         
+        // Restore lap start time if driver is in progress (has started but not completed the current lap)
+        if (driver.currentLap > 0 && driver.lastLapTimestamp) {
+            // Use last lap timestamp as the start of current lap
+            driver.lapStartTime = driver.lastLapTimestamp;
+        }
+        
         return driver;
     }
 

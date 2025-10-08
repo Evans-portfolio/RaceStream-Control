@@ -167,7 +167,35 @@
         }
 
         .driver-input-section input {
+            flex: 2;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: rgba(255,255,255,0.9);
+            color: #333;
+        }
+
+        .driver-input-section select {
             flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: rgba(255,255,255,0.9);
+            color: #333;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .driver-input-section select:disabled {
+            background: rgba(255,255,255,0.5);
+            cursor: not-allowed;
+        }
+
+        .driver-input-section select option:disabled {
+            color: #999;
+            font-style: italic;
         }
 
         .driver-input-section button {
@@ -178,6 +206,7 @@
             border-radius: 8px;
             cursor: pointer;
             transition: background 0.3s ease;
+            flex-shrink: 0;
         }
 
         .driver-input-section button:hover {
@@ -291,6 +320,11 @@
             background: #f57c00;
         }
 
+        .edit-race:disabled {
+            background: #9E9E9E;
+            cursor: not-allowed;
+        }
+
         .delete-race {
             background: #f44336;
             color: white;
@@ -298,6 +332,28 @@
 
         .delete-race:hover {
             background: #d32f2f;
+        }
+
+        .delete-race:disabled {
+            background: #9E9E9E;
+            cursor: not-allowed;
+        }
+
+        /* Editing indication styles */
+        .race-editing {
+            border: 2px solid #ff9800;
+            background: rgba(255, 152, 0, 0.1);
+        }
+
+        .editing-badge {
+            display: inline-block;
+            background: #ff9800;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin-left: 10px;
+            font-weight: normal;
         }
 
         .race-stats {
@@ -387,6 +443,17 @@
                         <h4>Add Drivers</h4>
                         <div class="driver-input-section">
                             <input type="text" id="driver-name" placeholder="Driver Name" maxlength="30">
+                            <select id="car-number-select" title="Select car number (or leave Auto for automatic assignment)">
+                                <option value="auto">🚗 Auto</option>
+                                <option value="1">Car #1</option>
+                                <option value="2">Car #2</option>
+                                <option value="3">Car #3</option>
+                                <option value="4">Car #4</option>
+                                <option value="5">Car #5</option>
+                                <option value="6">Car #6</option>
+                                <option value="7">Car #7</option>
+                                <option value="8">Car #8</option>
+                            </select>
                             <button onclick="addDriver()">Add</button>
                         </div>
                         
@@ -419,6 +486,8 @@
         let isAuthenticated = false;
         let currentDrivers = [];
         let races = [];
+        let editingRaceId = null; // Track which race is being edited
+        let editingRaceBackup = null; // Backup of race data before editing
 
         // DOM elements
         const authModal = document.getElementById('auth-modal');
@@ -427,6 +496,7 @@
         const authError = document.getElementById('auth-error');
         const connectionStatus = document.getElementById('connection-status');
         const driverNameInput = document.getElementById('driver-name');
+        const carNumberSelect = document.getElementById('car-number-select');
         const currentDriversList = document.getElementById('current-drivers');
         const racesList = document.getElementById('races-list');
         const newRaceForm = document.getElementById('new-race-form');
@@ -455,6 +525,9 @@
                 e.preventDefault();
                 createRaceSession();
             });
+
+            // Initialize car number dropdown
+            updateAvailableCarNumbers();
         }
 
         // Authentication
@@ -514,6 +587,7 @@
 
             // Race state updates
             socket.on('race-state-update', (data) => {
+                races = data; // Store race state globally for editRace function
                 updateRacesList(data);
             });
 
@@ -530,6 +604,36 @@
 
             socket.on('error', (data) => {
                 showError(data.message || 'An error occurred');
+            });
+
+            // Edit race events
+            socket.on('edit-race-started', (data) => {
+                console.log('Edit started for race:', data.raceId);
+            });
+
+            socket.on('race-edit-saved', (data) => {
+                showSuccess('Race updated successfully!');
+                editingRaceId = null;
+                editingRaceBackup = null;
+                clearNewRaceForm();
+            });
+
+            socket.on('race-edit-cancelled', (data) => {
+                editingRaceId = null;
+                editingRaceBackup = null;
+                clearNewRaceForm();
+            });
+
+            socket.on('driver-added-to-race', (data) => {
+                console.log('Driver added to race:', data);
+            });
+
+            socket.on('driver-removed-from-race', (data) => {
+                console.log('Driver removed from race:', data);
+            });
+
+            socket.on('driver-updated', (data) => {
+                console.log('Driver updated:', data);
             });
         }
 
@@ -562,21 +666,41 @@
                 return;
             }
 
+            // Get selected car number
+            const selectedCarNumber = carNumberSelect.value;
+            let carNumber;
+            
+            if (selectedCarNumber === 'auto') {
+                // Auto-assign next available number
+                carNumber = getNextCarNumber();
+            } else {
+                // Use selected number
+                carNumber = parseInt(selectedCarNumber);
+                
+                // Check if number is already taken
+                if (currentDrivers.some(d => d.carNumber === carNumber)) {
+                    showError(`Car #${carNumber} is already assigned`);
+                    return;
+                }
+            }
+
             // Add driver to temporary list
             const driver = {
                 name: name,
-                carNumber: getNextCarNumber()
+                carNumber: carNumber
             };
 
             currentDrivers.push(driver);
             driverNameInput.value = '';
+            carNumberSelect.value = 'auto'; // Reset to auto
             updateCurrentDriversList();
+            updateAvailableCarNumbers(); // Update dropdown options
         }
 
         function removeDriver(index) {
             currentDrivers.splice(index, 1);
-            reassignCarNumbers();
             updateCurrentDriversList();
+            updateAvailableCarNumbers(); // Update dropdown options
         }
 
         function getNextCarNumber() {
@@ -589,9 +713,20 @@
             return 1; // Fallback
         }
 
-        function reassignCarNumbers() {
-            currentDrivers.forEach((driver, index) => {
-                driver.carNumber = index + 1;
+        function updateAvailableCarNumbers() {
+            const usedNumbers = currentDrivers.map(d => d.carNumber);
+            
+            // Update dropdown options
+            const options = carNumberSelect.querySelectorAll('option');
+            options.forEach(option => {
+                if (option.value === 'auto') {
+                    // "Auto" option is always enabled
+                    option.disabled = false;
+                } else {
+                    const carNumber = parseInt(option.value);
+                    // Disable if car number is already used
+                    option.disabled = usedNumbers.includes(carNumber);
+                }
             });
         }
 
@@ -635,6 +770,7 @@
             document.getElementById('race-name').value = '';
             currentDrivers = [];
             updateCurrentDriversList();
+            updateAvailableCarNumbers(); // Reset car number dropdown
         }
 
         function updateRacesList(raceState) {
@@ -655,13 +791,20 @@
                 return;
             }
 
-            const html = upcomingRaces.map((race, index) => `
-                <div class="race-item">
+            const html = upcomingRaces.map((race, index) => {
+                const isEditing = race.isEditing || false;
+                const editingClass = isEditing ? 'race-editing' : '';
+                const editingBadge = isEditing ? '<span class="editing-badge">✏️ Being Edited</span>' : '';
+                
+                return `
+                <div class="race-item ${editingClass}">
                     <div class="race-header">
-                        <div class="race-title">${race.name || `Race Session ${index + 1}`}</div>
+                        <div class="race-title">${race.name || `Race Session ${index + 1}`} ${editingBadge}</div>
                         <div class="race-actions">
-                            <button class="edit-race" onclick="editRace('${race.id}')">Edit</button>
-                            <button class="delete-race" onclick="deleteRace('${race.id}')">Delete</button>
+                            <button class="edit-race" onclick="editRace('${race.id}')" ${isEditing ? 'disabled' : ''}>
+                                ${isEditing ? '✏️ Editing...' : 'Edit'}
+                            </button>
+                            <button class="delete-race" onclick="deleteRace('${race.id}')" ${isEditing ? 'disabled' : ''}>Delete</button>
                         </div>
                     </div>
                     <div class="race-stats">
@@ -669,13 +812,153 @@
                         <span>Cars: ${race.drivers ? race.drivers.map(d => `#${d.carNumber}`).join(', ') : 'None'}</span>
                     </div>
                 </div>
-            `).join('');
+            `}).join('');
 
             racesList.innerHTML = html;
         }
 
         function editRace(raceId) {
-            showError('Edit functionality coming soon!');
+            // Find the race to edit
+            const raceState = races; // races is already populated from race-state-update
+            let race = null;
+            
+            // Search in all races
+            if (raceState.nextRace && raceState.nextRace.id === raceId) {
+                race = raceState.nextRace;
+            } else if (raceState.upcomingRaces) {
+                race = raceState.upcomingRaces.find(r => r.id === raceId);
+            }
+
+            if (!race) {
+                showError('Race not found');
+                return;
+            }
+
+            if (race.startedAt) {
+                showError('Cannot edit a race that has already started');
+                return;
+            }
+
+            // Save backup for cancel
+            editingRaceBackup = JSON.parse(JSON.stringify(race));
+            editingRaceId = raceId;
+
+            // Load race data into the form
+            document.getElementById('race-name').value = race.name || '';
+            currentDrivers = race.drivers ? [...race.drivers] : [];
+            updateCurrentDriversList();
+            updateAvailableCarNumbers(); // Update dropdown based on loaded drivers
+
+            // Update UI to show edit mode
+            const createBtn = newRaceForm.querySelector('button[type="submit"]');
+            createBtn.textContent = '💾 Save Changes';
+            createBtn.onclick = (e) => {
+                e.preventDefault();
+                saveRaceEdit();
+            };
+
+            // Add cancel button if it doesn't exist
+            let cancelBtn = document.getElementById('cancel-edit-btn');
+            if (!cancelBtn) {
+                cancelBtn = document.createElement('button');
+                cancelBtn.id = 'cancel-edit-btn';
+                cancelBtn.type = 'button';
+                cancelBtn.textContent = '❌ Cancel Edit';
+                cancelBtn.style.background = '#9E9E9E';
+                cancelBtn.style.marginTop = '10px';
+                cancelBtn.onclick = cancelRaceEdit;
+                newRaceForm.appendChild(cancelBtn);
+            }
+
+            // Notify server that editing started
+            socket.emit('start-edit-race', { raceId });
+
+            // Scroll to form
+            document.querySelector('.panel').scrollIntoView({ behavior: 'smooth' });
+            
+            showSuccess(`Editing: ${race.name || 'Race Session'}`);
+        }
+
+        function saveRaceEdit() {
+            if (!editingRaceId) {
+                showError('No race is being edited');
+                return;
+            }
+
+            if (currentDrivers.length === 0) {
+                showError('Please add at least one driver');
+                return;
+            }
+
+            // Send updates to server
+            // First, sync all drivers
+            const race = editingRaceBackup;
+            const oldDrivers = race.drivers || [];
+            
+            // Find removed drivers
+            oldDrivers.forEach(oldDriver => {
+                const stillExists = currentDrivers.find(d => d.carNumber === oldDriver.carNumber);
+                if (!stillExists) {
+                    socket.emit('remove-race-driver', { 
+                        raceId: editingRaceId, 
+                        carNumber: oldDriver.carNumber 
+                    });
+                }
+            });
+
+            // Find added drivers
+            currentDrivers.forEach(newDriver => {
+                const existed = oldDrivers.find(d => d.carNumber === newDriver.carNumber);
+                if (!existed) {
+                    socket.emit('add-race-driver', { 
+                        raceId: editingRaceId, 
+                        name: newDriver.name,
+                        carNumber: newDriver.carNumber
+                    });
+                } else if (existed.name !== newDriver.name) {
+                    // Updated driver name
+                    socket.emit('update-race-driver', {
+                        raceId: editingRaceId,
+                        carNumber: newDriver.carNumber,
+                        newName: newDriver.name
+                    });
+                }
+            });
+
+            // Finish editing
+            socket.emit('save-race-edit', { raceId: editingRaceId });
+
+            // Reset form
+            resetFormToCreateMode();
+        }
+
+        function cancelRaceEdit() {
+            if (!editingRaceId) {
+                return;
+            }
+
+            if (confirm('Are you sure you want to cancel editing? All changes will be lost.')) {
+                socket.emit('cancel-race-edit', { raceId: editingRaceId });
+                resetFormToCreateMode();
+            }
+        }
+
+        function resetFormToCreateMode() {
+            editingRaceId = null;
+            editingRaceBackup = null;
+            
+            // Reset form
+            const createBtn = newRaceForm.querySelector('button[type="submit"]');
+            createBtn.textContent = '🚀 Create Race Session';
+            createBtn.onclick = null;
+            
+            // Remove cancel button
+            const cancelBtn = document.getElementById('cancel-edit-btn');
+            if (cancelBtn) {
+                cancelBtn.remove();
+            }
+
+            clearNewRaceForm();
         }
 
         function deleteRace(raceId) {

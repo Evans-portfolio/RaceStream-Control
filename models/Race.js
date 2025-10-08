@@ -12,6 +12,7 @@ class Race {
         this.createdAt = new Date();
         this.startedAt = null;
         this.endedAt = null;
+        this.isEditing = false; // Track if race is being edited
         
         // Initialize drivers if provided
         if (raceData.drivers && Array.isArray(raceData.drivers)) {
@@ -109,6 +110,54 @@ class Race {
         console.log(`Removed driver: ${removedDriver.name} from race ${this.name}`);
         
         return removedDriver;
+    }
+
+    // Update a driver's name in the race
+    updateDriver(carNumber, newName) {
+        const driver = this.getDriverByCarNumber(carNumber);
+        
+        if (!newName || typeof newName !== 'string') {
+            throw new Error('Driver name is required and must be a string');
+        }
+
+        if (newName.trim().length === 0) {
+            throw new Error('Driver name cannot be empty');
+        }
+
+        if (newName.length > 30) {
+            throw new Error('Driver name too long (max 30 characters)');
+        }
+
+        // Check for duplicate names (excluding current driver)
+        const normalizedName = newName.trim().toLowerCase();
+        const existingDriver = this.drivers.find(d => 
+            d.carNumber !== carNumber && d.name.toLowerCase() === normalizedName
+        );
+        
+        if (existingDriver) {
+            throw new Error(`Driver name "${newName}" already exists in this race`);
+        }
+
+        const oldName = driver.name;
+        driver.name = newName.trim();
+        console.log(`Updated driver: ${oldName} -> ${driver.name} (Car #${carNumber})`);
+        
+        return driver;
+    }
+
+    // Start editing this race
+    startEditing() {
+        if (this.startedAt) {
+            throw new Error('Cannot edit a race that has already started');
+        }
+        this.isEditing = true;
+        console.log(`Started editing race: ${this.name}`);
+    }
+
+    // Stop editing this race
+    stopEditing() {
+        this.isEditing = false;
+        console.log(`Stopped editing race: ${this.name}`);
     }
 
     // Get next available car number
@@ -294,6 +343,7 @@ class Race {
             createdAt: this.createdAt,
             startedAt: this.startedAt,
             endedAt: this.endedAt,
+            isEditing: this.isEditing,
             statistics: this.getStatistics()
         };
     }

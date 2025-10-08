@@ -1,0 +1,10 @@
+{
+  "currentRace": null,
+  "nextRace": null,
+  "upcomingRaces": [],
+  "mode": "danger",
+  "timer": null,
+  "raceStartTime": null,
+  "raceDurationMs": 60000,
+  "_autoFinishOldMode": null
+}

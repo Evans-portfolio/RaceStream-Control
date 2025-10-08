@@ -647,13 +647,58 @@
                 updateTimer(data.remainingTime);
             });
 
+            // Handle race mode changes (including auto-finish)
+            socket.on('race-mode-changed', (data) => {
+                console.log('Race mode changed:', data);
+                currentMode = data.newMode;
+                
+                // If auto-finish, immediately disable all flag buttons except Finish
+                if (data.autoFinish && data.newMode === 'finish') {
+                    console.log('Auto-finish detected - disabling all flags except Finish');
+                    
+                    // Disable all flag buttons immediately
+                    Object.values(flagButtons).forEach(btn => {
+                        if (btn.id !== 'flag-finish') {
+                            btn.disabled = true;
+                        }
+                        btn.classList.remove('active');
+                    });
+                    
+                    // Activate and enable Finish button
+                    if (flagButtons.finish) {
+                        flagButtons.finish.disabled = false;
+                        flagButtons.finish.classList.add('active');
+                    }
+                    
+                    // Enable End Race button
+                    endRaceBtn.disabled = false;
+                }
+                
+                // Update UI immediately
+                if (currentRaceState) {
+                    updateControls(currentRaceState);
+                    updateRaceInfo(currentRaceState);
+                }
+                
+                // Show alert for auto-finish
+                if (data.autoFinish) {
+                    showAlert('⏰ Time expired! Race automatically finished.', 'success');
+                }
+            });
+
             // Success/Error messages
             socket.on('race-started', (data) => {
                 showAlert('Race started successfully!', 'success');
             });
 
             socket.on('race-ended', (data) => {
-                showAlert('Race session ended. Preparing next race...', 'success');
+                const message = data.autoFinished 
+                    ? '⏰ Time expired! Race automatically finished.' 
+                    : 'Race session ended. Preparing next race...';
+                showAlert(message, 'success');
+                // Reset timer display
+                timerDisplay.textContent = '--:--';
+                timerDisplay.className = 'timer-display';
             });
 
             socket.on('mode-changed', (data) => {
@@ -662,6 +707,17 @@
 
             socket.on('error', (data) => {
                 showAlert(data.message || 'An error occurred', 'error');
+                
+                // If error is about changing mode after finish, update UI to reflect finish state
+                if (data.message && data.message.includes('Cannot change mode after race is finished')) {
+                    console.log('Race already finished on server, updating local state');
+                    currentMode = 'finish';
+                    if (currentRaceState) {
+                        currentRaceState.mode = 'finish';
+                        updateControls(currentRaceState);
+                        updateRaceInfo(currentRaceState);
+                    }
+                }
             });
         }
 
@@ -682,6 +738,9 @@
         function updateStatusBar(raceState) {
             raceStatusBar.className = 'race-status-bar';
             
+            // Check if there's an active race
+            const hasActiveRace = raceState.currentRace !== null;
+            
             switch (currentMode) {
                 case 'preparing':
                     raceStatusBar.classList.add('race-status-preparing');
@@ -690,10 +749,22 @@
                     break;
                 case 'safe':
                 case 'hazard':
-                case 'danger':
                     raceStatusBar.classList.add('race-status-active');
                     statusTitle.textContent = 'Race in Progress';
                     statusSubtitle.textContent = `Current mode: ${getModeText(currentMode)}`;
+                    break;
+                case 'danger':
+                    // Danger can be during race OR after race ends
+                    if (hasActiveRace) {
+                        raceStatusBar.classList.add('race-status-active');
+                        statusTitle.textContent = 'Race in Progress';
+                        statusSubtitle.textContent = `Current mode: ${getModeText(currentMode)}`;
+                    } else {
+                        // After race ended - track unsafe for staff work
+                        raceStatusBar.classList.add('race-status-preparing');
+                        statusTitle.textContent = 'Track Unsafe - Danger Mode';
+                        statusSubtitle.textContent = 'Ready to start next race when safe';
+                    }
                     break;
                 case 'finish':
                     raceStatusBar.classList.add('race-status-finished');
@@ -710,23 +781,57 @@
 
         function updateControls(raceState) {
             const hasNextRace = raceState.nextRace && raceState.nextRace.drivers.length > 0;
-            const isRaceActive = ['safe', 'hazard', 'danger', 'finish'].includes(currentMode);
-            const canEndRace = currentMode === 'finish';
+            const hasActiveRace = raceState.currentRace !== null;
+            const isRaceActive = hasActiveRace && ['safe', 'hazard', 'danger', 'finish'].includes(currentMode);
+            const canEndRace = hasActiveRace && currentMode === 'finish';
+            const isNextRaceBeingEdited = raceState.nextRace && raceState.nextRace.isEditing;
             
-            // Start race button
-            startRaceBtn.disabled = !hasNextRace || isRaceActive;
+            // Start race button - ENABLE when:
+            // 1. There is a next race
+            // 2. No active race (currentRace is null)
+            // 3. Race is not being edited
+            const canStartRace = hasNextRace && !hasActiveRace && !isNextRaceBeingEdited;
+            startRaceBtn.disabled = !canStartRace;
             
-            // Flag control buttons
+            // Show alert if race is being edited
+            if (isNextRaceBeingEdited) {
+                const existingAlert = document.querySelector('.edit-warning-alert');
+                if (!existingAlert) {
+                    showAlert('Next race is being edited by receptionist. Please wait to start.', 'alert');
+                }
+            } else {
+                // Remove alert if editing stopped
+                const existingAlert = document.querySelector('.edit-warning-alert');
+                if (existingAlert) {
+                    existingAlert.remove();
+                }
+            }
+            
+            // Flag control buttons - ONLY active when there's an active race
             Object.values(flagButtons).forEach(btn => {
-                btn.disabled = !isRaceActive || currentMode === 'finish';
+                // Disable all flags if no active race
+                if (!hasActiveRace) {
+                    btn.disabled = true;
+                    btn.classList.remove('active');
+                    return;
+                }
+                
+                // During active race:
+                // Disable all flags except Finish when in finish mode
+                if (currentMode === 'finish' && btn.id !== 'flag-finish') {
+                    btn.disabled = true;
+                } else {
+                    btn.disabled = !isRaceActive;
+                }
                 btn.classList.remove('active');
             });
             
-            if (flagButtons[currentMode]) {
+            // Highlight active mode button (only if race is active)
+            if (hasActiveRace && flagButtons[currentMode]) {
                 flagButtons[currentMode].classList.add('active');
             }
             
-            // End race button
+            // End race button - only when race is in finish mode
             endRaceBtn.disabled = !canEndRace;
         }
 
@@ -753,9 +858,10 @@
             }
             
             // Update timer
-            if (raceState.timer && raceState.timer.remainingTime !== undefined) {
+            if (raceState.timer && raceState.timer.remainingTime !== undefined && raceState.currentRace) {
                 updateTimer(raceState.timer.remainingTime);
-            } else if (!['safe', 'hazard', 'danger', 'finish'].includes(currentMode)) {
+            } else {
+                // No timer or no active race - show placeholder
                 timerDisplay.textContent = '--:--';
                 timerDisplay.className = 'timer-display';
             }
@@ -813,14 +919,30 @@
 
         // Race control functions
         function startRace() {
-            if (confirm('Start the race? This will begin the timer and set the race mode to Safe.')) {
+            if (confirm('Start the race? This will begin the timer and set the race mode to Safe (green flag).')) {
                 socket.emit('start-race');
             }
         }
 
         function setRaceMode(mode) {
+            // Don't change if already in this mode
+            if (currentMode === mode) {
+                console.log(`Already in ${mode} mode, ignoring`);
+                return;
+            }
+
+            // Can't change mode if race is already finished (except to finish itself)
             if (currentMode === 'finish' && mode !== 'finish') {
+                console.log('Race already finished, cannot change to other modes');
                 showAlert('Cannot change mode after race is finished', 'error');
+                return;
+            }
+            
+            // If trying to change to non-finish mode but race might be finishing, check first
+            if (mode !== 'finish' && currentRaceState && currentRaceState.mode === 'finish') {
+                console.log('Race is in finish mode on server, ignoring mode change request');
+                currentMode = 'finish';  // Update local state
+                updateControls(currentRaceState);
                 return;
             }
             
@@ -849,16 +971,25 @@
         function showAlert(message, type = 'alert') {
             const alertDiv = document.createElement('div');
             alertDiv.className = `${type}-message`;
+            
+            // Add special class for edit warning
+            const isEditWarning = message.includes('being edited');
+            if (isEditWarning) {
+                alertDiv.classList.add('edit-warning-alert');
+            }
+            
             alertDiv.textContent = message;
             
             alertContainer.appendChild(alertDiv);
             
-            // Remove alert after 5 seconds
-            setTimeout(() => {
-                if (alertDiv.parentNode) {
-                    alertDiv.parentNode.removeChild(alertDiv);
-                }
-            }, 5000);
+            // Remove alert after 5 seconds - EXCEPT for edit warnings (they stay until removed manually)
+            if (!isEditWarning) {
+                setTimeout(() => {
+                    if (alertDiv.parentNode) {
+                        alertDiv.parentNode.removeChild(alertDiv);
+                    }
+                }, 5000);
+            }
         }
 
         // Initialize

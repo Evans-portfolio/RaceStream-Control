@@ -1,0 +1,17 @@
+{
+  "ignore": [
+    "race-state.json",
+    "*.log",
+    "node_modules/*"
+  ],
+  "watch": [
+    "server.js",
+    "models/**/*.js",
+    "utils/**/*.js",
+    "middleware/**/*.js",
+    "routes/**/*.js",
+    "config/**/*.js"
+  ],
+  "ext": "js,json",
+  "delay": 1000
+}

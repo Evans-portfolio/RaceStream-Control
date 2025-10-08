@@ -4,197 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>🏁 Race Flags - Beachside Racetrack</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Arial', sans-serif;
-            overflow: hidden;
-            height: 100vh;
-            width: 100vw;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-        }
-
-        .flag-display {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-            transition: all 1s ease-in-out;
-            position: relative;
-        }
-
-        /* Flag color backgrounds */
-        .flag-safe {
-            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
-            color: white;
-        }
-
-        .flag-hazard {
-            background: linear-gradient(135deg, #FFC107 0%, #ffb300 100%);
-            color: #333;
-        }
-
-        .flag-danger {
-            background: linear-gradient(135deg, #F44336 0%, #d32f2f 100%);
-            color: white;
-        }
-
-        .flag-preparing, .flag-ended {
-            background: linear-gradient(135deg, #9E9E9E 0%, #757575 100%);
-            color: white;
-        }
-
-        /* Checkered flag pattern */
-        .flag-finish {
-            background-image: repeating-conic-gradient(
-                from 0deg at 50% 50%,
-                #000 0deg 90deg,
-                #fff 90deg 180deg
-            );
-            background-size: 80px 80px;
-            color: #000;
-            position: relative;
-        }
-
-        .flag-finish::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: repeating-linear-gradient(
-                45deg,
-                transparent,
-                transparent 40px,
-                rgba(0,0,0,0.1) 40px,
-                rgba(0,0,0,0.1) 80px
-            );
-        }
-
-        .flag-text {
-            font-size: 8rem;
-            font-weight: bold;
-            text-shadow: 4px 4px 8px rgba(0,0,0,0.3);
-            margin-bottom: 40px;
-            text-align: center;
-            z-index: 10;
-            position: relative;
-        }
-
-        .flag-message {
-            font-size: 3rem;
-            text-align: center;
-            font-weight: 600;
-            z-index: 10;
-            position: relative;
-            max-width: 80%;
-        }
-
-        .flag-icon {
-            font-size: 12rem;
-            margin-bottom: 30px;
-            text-shadow: 4px 4px 8px rgba(0,0,0,0.3);
-            z-index: 10;
-            position: relative;
-        }
-
-        /* Animated effects */
-        .flag-danger {
-            animation: pulse 1s infinite;
-        }
-
-        .flag-hazard {
-            animation: warning-flash 2s infinite;
-        }
-
-        .flag-finish {
-            animation: celebration 3s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.02); }
-        }
-
-        @keyframes warning-flash {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.8; }
-        }
-
-        @keyframes celebration {
-            0%, 100% { transform: scale(1) rotate(0deg); }
-            25% { transform: scale(1.01) rotate(0.5deg); }
-            75% { transform: scale(1.01) rotate(-0.5deg); }
-        }
-
-        .fullscreen-btn {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            background: rgba(0,0,0,0.5);
-            border: 2px solid rgba(255,255,255,0.7);
-            color: white;
-            padding: 10px 20px;
-            border-radius: 25px;
-            cursor: pointer;
-            font-size: 1rem;
-            transition: all 0.3s ease;
-            backdrop-filter: blur(10px);
-            z-index: 1000;
-        }
-
-        .fullscreen-btn:hover {
-            background: rgba(0,0,0,0.7);
-            transform: scale(1.05);
-        }
-
-        .connection-status {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background: rgba(0,0,0,0.7);
-            color: white;
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-size: 0.9rem;
-            z-index: 1000;
-        }
-
-        .connected { color: #4CAF50; }
-        .disconnected { color: #F44336; }
-
-        /* Responsive design */
-        @media (max-width: 768px) {
-            .flag-icon { font-size: 8rem; }
-            .flag-text { font-size: 4rem; }
-            .flag-message { font-size: 2rem; }
-        }
-
-        @media (max-width: 480px) {
-            .flag-icon { font-size: 6rem; }
-            .flag-text { font-size: 3rem; }
-            .flag-message { font-size: 1.5rem; }
-        }
-    </style>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/display.css">
 </head>
 <body>
     <button class="fullscreen-btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
     
-    <div class="flag-display flag-preparing" id="flag-display">
-        <div class="flag-icon" id="flag-icon">🏁</div>
-        <div class="flag-text" id="flag-text">PREPARING</div>
-        <div class="flag-message" id="flag-message">Waiting for race to start...</div>
+    <div class="flag-display flag-danger" id="flag-display">
+        <div class="flag-icon" id="flag-icon">🚫</div>
+        <div class="flag-text" id="flag-text">STOP</div>
+        <div class="flag-message" id="flag-message">No active race</div>
     </div>
 
     <div class="connection-status">
@@ -214,14 +33,8 @@
         const flagMessage = document.getElementById('flag-message');
         const connectionStatus = document.getElementById('connection-status');
 
-        // Flag configurations
+        // Flag configurations (only 4 modes from tests 15-18)
         const flagConfig = {
-            preparing: {
-                icon: '🏁',
-                text: 'PREPARING',
-                message: 'Waiting for race to start...',
-                class: 'flag-preparing'
-            },
             safe: {
                 icon: '🟢',
                 text: 'RACING',
@@ -245,12 +58,6 @@
                 text: 'FINISH',
                 message: 'Checkered Flag - Race Complete',
                 class: 'flag-finish'
-            },
-            ended: {
-                icon: '⚫',
-                text: 'RACE ENDED',
-                message: 'Session Complete',
-                class: 'flag-ended'
             }
         };
 
@@ -273,7 +80,7 @@
         // Race state updates
         socket.on('race-state-update', (data) => {
             console.log('Race state update:', data);
-            updateFlag(data.mode || 'preparing');
+            updateFlag(data.mode || 'danger');
         });
 
         // Race mode change
@@ -284,7 +91,7 @@
 
         // Update the flag display
         function updateFlag(mode) {
-            const config = flagConfig[mode] || flagConfig.preparing;
+            const config = flagConfig[mode] || flagConfig.danger;
             
             // Remove all flag classes
             flagDisplay.className = 'flag-display';
@@ -314,14 +121,12 @@
                 try {
                     const audioContext = new (AudioContext || webkitAudioContext)();
                     
-                    // Different tones for different flags
+                    // Different tones for different flags (only 4 modes)
                     const frequencies = {
                         safe: 440,      // A note
                         hazard: 554.37, // C# note (warning tone)
                         danger: 220,    // Lower A (urgent)
-                        finish: 880,    // High A (celebration)
-                        preparing: 330, // E note
-                        ended: 293.66   // D note
+                        finish: 880     // High A (celebration)
                     };
                     
                     const frequency = frequencies[mode] || 440;
@@ -390,8 +195,8 @@
         // Request initial race state when page loads
         socket.emit('get-race-state');
         
-        // Initialize with preparing state
-        updateFlag('preparing');
+        // Initialize with danger state (default when no race active)
+        updateFlag('danger');
     </script>
 </body>
 </html>

@@ -13,6 +13,8 @@ const config = require('./config/config');
 const apiRoutes = require('./routes/api');
 const authMiddleware = require('./middleware/auth');
 const socketHandlers = require('./utils/socketHandlers');
+const PersistenceManager = require('./utils/persistence');
+const { getInstance: getRaceState } = require('./models/RaceState');
 
 // Check if required environment variables are set
 function checkEnvironmentVariables() {
@@ -123,6 +125,53 @@ app.get('/', (req, res) => {
 // Initialize Socket.IO handlers
 socketHandlers.init(io);
 
+// Load persisted state on startup
+const raceState = getRaceState();
+const persistedData = PersistenceManager.load();
+if (persistedData) {
+  console.log('📦 Restoring persisted state...');
+  raceState.restore(persistedData);
+}
+
+// Smart auto-save strategy:
+// - During active race: save every 1 second (precise timer recovery)
+// - No active race: save only after important operations
+let saveInterval = null;
+
+function startSmartAutoSave() {
+  // Clear existing interval if any
+  if (saveInterval) {
+    clearInterval(saveInterval);
+    saveInterval = null;
+  }
+
+  // Check if there's an active race
+  const currentState = raceState.getState();
+  
+  if (currentState.currentRace && currentState.timer) {
+    // Active race: save every 1 second for precise timer recovery
+    console.log('🔄 Active race detected: Auto-save every 1 second');
+    saveInterval = setInterval(() => {
+      const state = raceState.serialize();
+      PersistenceManager.save(state);
+    }, 1000);
+  } else {
+    // No active race: no periodic saves (only event-based saves)
+    console.log('⏸️  No active race: Periodic auto-save disabled');
+  }
+}
+
+// Start smart auto-save initially
+startSmartAutoSave();
+
+// Set callback to re-evaluate auto-save when race state changes
+socketHandlers.setRaceStateChangeCallback(startSmartAutoSave);
+
+// Re-evaluate auto-save strategy every 15 seconds (backup check)
+setInterval(() => {
+  startSmartAutoSave();
+}, 15000);
+
 // Start server
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
@@ -137,6 +186,13 @@ server.listen(PORT, () => {
 // Graceful shutdown
 process.on('SIGINT', () => {
   console.log('\n🔄 Shutting down server gracefully...');
+  
+  // Save state before shutdown
+  const raceState = getRaceState();
+  const state = raceState.serialize();
+  PersistenceManager.save(state);
+  console.log('💾 Final state saved');
+  
   server.close(() => {
     console.log('✅ Server closed successfully');
     process.exit(0);
