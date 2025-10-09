@@ -87,8 +87,8 @@
             background: rgba(0,0,0,0.3);
             padding: 20px;
             display: grid;
-            grid-template-columns: 60px 80px 1fr 150px 150px 100px;
-            gap: 20px;
+            grid-template-columns: 60px 80px 1fr 150px 150px 150px 100px 120px;
+            gap: 15px;
             font-weight: bold;
             font-size: 1.2rem;
         }
@@ -96,8 +96,8 @@
         .driver-row {
             padding: 15px 20px;
             display: grid;
-            grid-template-columns: 60px 80px 1fr 150px 150px 100px;
-            gap: 20px;
+            grid-template-columns: 60px 80px 1fr 150px 150px 150px 100px 120px;
+            gap: 15px;
             align-items: center;
             border-bottom: 1px solid rgba(255,255,255,0.1);
             font-size: 1.1rem;
@@ -157,6 +157,22 @@
             color: #FFC107;
         }
 
+        .avg-time {
+            color: #90CAF9;
+        }
+
+        .gap {
+            font-weight: bold;
+        }
+
+        .gap.leader {
+            color: #FFD700;
+        }
+
+        .gap.behind {
+            color: #FF9800;
+        }
+
         .fullscreen-btn {
             position: fixed;
             top: 20px;
@@ -198,14 +214,22 @@
         .connected { color: #4CAF50; }
         .disconnected { color: #F44336; }
 
+        @media (max-width: 1200px) {
+            .leaderboard-header, .driver-row {
+                grid-template-columns: 50px 70px 1fr 130px 130px 130px 80px 100px;
+                gap: 10px;
+                font-size: 1rem;
+            }
+        }
+
         @media (max-width: 768px) {
             .header h1 { font-size: 2rem; }
             .race-info { flex-direction: column; gap: 15px; }
             .timer { font-size: 2rem; }
             .leaderboard-header, .driver-row {
-                grid-template-columns: 40px 60px 1fr 120px 100px 80px;
-                gap: 10px;
-                font-size: 1rem;
+                grid-template-columns: 40px 60px 1fr 110px 110px 110px 70px 90px;
+                gap: 8px;
+                font-size: 0.9rem;
             }
         }
     </style>
@@ -234,7 +258,9 @@
             <div>Driver</div>
             <div>Best Time</div>
             <div>Last Lap</div>
+            <div>Avg Time</div>
             <div>Laps</div>
+            <div>Gap</div>
         </div>
         
         <div id="drivers-list">
@@ -338,12 +364,28 @@
                 return a.bestLapTime - b.bestLapTime;
             });
 
+            // Get leader's best time for gap calculation
+            const leaderBestTime = drivers[0]?.bestLapTime || null;
+
             // Generate HTML for each driver
             const driversHTML = drivers.map((driver, index) => {
                 const position = index + 1;
                 const bestTime = driver.bestLapTime ? formatTime(driver.bestLapTime) : '--:--';
                 const lastTime = driver.lastLapTime ? formatTime(driver.lastLapTime) : '--:--';
+                const avgTime = driver.formattedTimes?.averageLap || calculateAvgTime(driver);
                 const currentLap = driver.currentLap || 0;
+                
+                // Calculate gap
+                let gap = 'Leader';
+                let gapClass = 'leader';
+                if (position > 1 && driver.bestLapTime && leaderBestTime) {
+                    const gapMs = driver.bestLapTime - leaderBestTime;
+                    gap = '+' + formatTime(gapMs);
+                    gapClass = 'behind';
+                } else if (!driver.bestLapTime) {
+                    gap = '--';
+                    gapClass = '';
+                }
 
                 return `
                     <div class="driver-row">
@@ -352,12 +394,24 @@
                         <div class="driver-name">${driver.name}</div>
                         <div class="lap-time best-time">${bestTime}</div>
                         <div class="lap-time">${lastTime}</div>
+                        <div class="lap-time avg-time">${avgTime}</div>
                         <div class="current-lap">${currentLap}</div>
+                        <div class="gap ${gapClass}">${gap}</div>
                     </div>
                 `;
             }).join('');
 
             driversList.innerHTML = driversHTML;
+        }
+
+        // Calculate average time if not provided
+        function calculateAvgTime(driver) {
+            if (!driver.lapTimes || driver.lapTimes.length === 0) {
+                return '--:--';
+            }
+            const total = driver.lapTimes.reduce((sum, time) => sum + time, 0);
+            const avg = Math.round(total / driver.lapTimes.length);
+            return formatTime(avg);
         }
 
         // Format time in MM:SS.mmm format
