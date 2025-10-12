@@ -1,37 +1,100 @@
-/* common.css - Shared styles for all Beachside Racetrack interfaces */
+/* ========================================
+   🏁 BEACHSIDE RACETRACK - COMMON STYLES
+   Base styles shared across all interfaces
+   ======================================== */
 
-/* CSS Reset and Base Styles */
-*,
-*::before,
-*::after {
+/* === CSS RESET === */
+* {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
+*::before,
+*::after {
+    box-sizing: inherit;
+}
+
+/* === ROOT VARIABLES (Racing Theme - Light Mode) === */
+:root {
+    /* Racing Colors */
+    --racing-green: #2e7d32;
+    --racing-green-light: #4CAF50;
+    --racing-green-dark: #1b5e20;
+    --racing-red: #d32f2f;
+    --racing-yellow: #f57c00;
+    --racing-blue: #1976d2;
+    --racing-orange: #FF6B35;
+    --racing-purple: #7b2cbf;
+    
+    /* Flag Colors */
+    --flag-safe: #4CAF50;
+    --flag-hazard: #FFC107;
+    --flag-danger: #f44336;
+    --flag-finish: linear-gradient(45deg, #000 25%, #fff 25%, #fff 50%, #000 50%, #000 75%, #fff 75%, #fff);
+    
+    /* Light Theme Colors */
+    --bg-primary: #ffffff;
+    --bg-secondary: #f5f7fa;
+    --bg-tertiary: #e8eef5;
+    --text-primary: #1a1a1a;
+    --text-secondary: #424242;
+    --text-muted: #757575;
+    --border-color: #d0d7de;
+    --border-light: #e8eef5;
+    
+    /* Neutrals */
+    --white: #ffffff;
+    --black: #000000;
+    --gray-50: #fafafa;
+    --gray-100: #f5f5f5;
+    --gray-200: #e0e0e0;
+    --gray-300: #bdbdbd;
+    --gray-400: #9e9e9e;
+    --gray-500: #757575;
+    --gray-600: #616161;
+    --gray-700: #424242;
+    --gray-800: #303030;
+    --gray-900: #212121;
+    
+    /* Shadows for light theme */
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 15px rgba(0,0,0,0.12);
+    --shadow-xl: 0 20px 25px rgba(0,0,0,0.15);
+    
+    /* Transitions */
+    --transition-fast: 0.15s ease;
+    --transition-normal: 0.3s ease;
+    --transition-slow: 0.5s ease;
+}
+
+/* === BASE STYLES === */
 html {
     font-size: 16px;
-    -webkit-text-size-adjust: 100%;
-    -ms-text-size-adjust: 100%;
+    scroll-behavior: smooth;
 }
 
 body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e8eef5 100%);
+    color: var(--text-primary);
     line-height: 1.6;
-    color: #333;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+    overflow-x: hidden;
 }
 
-/* Typography */
+/* === TYPOGRAPHY === */
 h1, h2, h3, h4, h5, h6 {
-    font-weight: 600;
-    line-height: 1.3;
-    margin-bottom: 0.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: var(--text-primary);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.05);
 }
 
 h1 {
     font-size: 2.5rem;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
 }
 
 h2 {
@@ -39,15 +102,15 @@ h2 {
 }
 
 h3 {
-    font-size: 1.75rem;
-}
-
-h4 {
     font-size: 1.5rem;
 }
 
-h5 {
+h4 {
     font-size: 1.25rem;
+}
+
+h5 {
+    font-size: 1.1rem;
 }
 
 h6 {
@@ -55,405 +118,311 @@ h6 {
 }
 
 p {
-    margin-bottom: 1rem;
+    margin-bottom: 1em;
 }
 
-/* Links */
-a {
-    color: #4CAF50;
-    text-decoration: none;
-    transition: color 0.3s ease;
+/* === CONTAINER === */
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
 }
 
-a:hover {
-    color: #45a049;
-    text-decoration: underline;
-}
-
-/* Buttons */
+/* === BUTTONS === */
 .btn {
     display: inline-block;
-    padding: 0.75rem 1.5rem;
+    padding: 12px 24px;
     font-size: 1rem;
-    font-weight: 500;
+    font-weight: 600;
     text-align: center;
     text-decoration: none;
     border: none;
-    border-radius: 0.375rem;
+    border-radius: 8px;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: all var(--transition-normal);
+    box-shadow: var(--shadow-md);
     user-select: none;
 }
 
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.btn:active {
+    transform: translateY(0);
+    box-shadow: var(--shadow-sm);
+}
+
 .btn:disabled {
-    opacity: 0.6;
+    opacity: 0.5;
     cursor: not-allowed;
-    pointer-events: none;
+    transform: none;
 }
 
 .btn-primary {
-    background: #4CAF50;
-    color: white;
+    background: linear-gradient(135deg, var(--racing-green) 0%, var(--racing-green-light) 100%);
+    color: var(--white);
 }
 
-.btn-primary:hover:not(:disabled) {
-    background: #45a049;
-    transform: translateY(-1px);
+.btn-primary:hover {
+    background: linear-gradient(135deg, var(--racing-green-light) 0%, #66bb6a 100%);
 }
 
 .btn-secondary {
-    background: #6c757d;
-    color: white;
-}
-
-.btn-secondary:hover:not(:disabled) {
-    background: #5a6268;
+    background: linear-gradient(135deg, var(--racing-blue) 0%, #2196F3 100%);
+    color: var(--white);
 }
 
 .btn-danger {
-    background: #dc3545;
-    color: white;
-}
-
-.btn-danger:hover:not(:disabled) {
-    background: #c82333;
+    background: linear-gradient(135deg, var(--racing-red) 0%, #e53935 100%);
+    color: var(--white);
 }
 
 .btn-warning {
-    background: #ffc107;
-    color: #212529;
-}
-
-.btn-warning:hover:not(:disabled) {
-    background: #e0a800;
-}
-
-.btn-sm {
-    padding: 0.5rem 1rem;
-    font-size: 0.875rem;
+    background: linear-gradient(135deg, var(--racing-yellow) 0%, #FFD54F 100%);
+    color: var(--gray-900);
 }
 
 .btn-lg {
-    padding: 1rem 2rem;
-    font-size: 1.125rem;
+    padding: 16px 32px;
+    font-size: 1.2rem;
 }
 
-/* Forms */
-.form-group {
-    margin-bottom: 1rem;
+.btn-sm {
+    padding: 8px 16px;
+    font-size: 0.9rem;
+}
+
+/* === FORMS === */
+input[type="text"],
+input[type="number"],
+input[type="email"],
+input[type="password"],
+select,
+textarea {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--text-primary);
+    font-size: 1rem;
+    font-family: inherit;
+    transition: var(--transition-fast);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--racing-green-light);
+    box-shadow: 0 0 0 3px rgba(76,175,80,0.1);
 }
 
 label {
     display: block;
-    margin-bottom: 0.25rem;
-    font-weight: 500;
-    color: #374151;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: var(--gray-200);
 }
 
-input,
-textarea,
-select {
-    display: block;
-    width: 100%;
-    padding: 0.75rem;
-    font-size: 1rem;
-    border: 2px solid #d1d5db;
-    border-radius: 0.375rem;
-    background: white;
-    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+.form-group {
+    margin-bottom: 20px;
 }
 
-input:focus,
-textarea:focus,
-select:focus {
-    outline: none;
-    border-color: #4CAF50;
-    box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
-}
-
-input:invalid {
-    border-color: #dc3545;
-}
-
-/* Cards */
+/* === CARDS === */
 .card {
-    background: white;
-    border-radius: 0.5rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
-    overflow: hidden;
+    background: var(--white);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-md);
+    transition: var(--transition-normal);
+}
+
+.card:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
 }
 
 .card-header {
-    padding: 1rem 1.5rem;
-    background: #f8f9fa;
-    border-bottom: 1px solid #dee2e6;
-    font-weight: 600;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
 }
 
 .card-body {
-    padding: 1.5rem;
+    padding: 12px 0;
 }
 
 .card-footer {
-    padding: 1rem 1.5rem;
-    background: #f8f9fa;
-    border-top: 1px solid #dee2e6;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 12px;
+    margin-top: 16px;
 }
 
-/* Alerts */
+/* === ALERTS === */
 .alert {
-    padding: 1rem;
-    border-radius: 0.375rem;
-    margin-bottom: 1rem;
-    border: 1px solid transparent;
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-weight: 500;
+    box-shadow: var(--shadow-md);
 }
 
 .alert-success {
-    color: #155724;
-    background-color: #d4edda;
-    border-color: #c3e6cb;
+    background: rgba(76, 175, 80, 0.2);
+    border-left: 4px solid var(--racing-green-light);
+    color: #a5d6a7;
 }
 
-.alert-error,
 .alert-danger {
-    color: #721c24;
-    background-color: #f8d7da;
-    border-color: #f5c6cb;
+    background: rgba(211, 47, 47, 0.2);
+    border-left: 4px solid var(--racing-red);
+    color: #ef9a9a;
 }
 
 .alert-warning {
-    color: #856404;
-    background-color: #fff3cd;
-    border-color: #ffeaa7;
+    background: rgba(255, 193, 7, 0.2);
+    border-left: 4px solid var(--racing-yellow);
+    color: var(--racing-yellow);
 }
 
 .alert-info {
-    color: #0c5460;
-    background-color: #d1ecf1;
-    border-color: #bee5eb;
+    background: rgba(25, 118, 210, 0.2);
+    border-left: 4px solid var(--racing-blue);
+    color: #90caf9;
 }
 
-/* Loading Spinner */
-.spinner {
-    display: inline-block;
-    width: 1.5rem;
-    height: 1.5rem;
-    border: 3px solid rgba(0, 0, 0, 0.1);
+/* === LOADING SPINNER === */
+.loading-spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid rgba(255, 255, 255, 0.1);
+    border-top-color: var(--racing-green-light);
     border-radius: 50%;
-    border-top-color: #4CAF50;
-    animation: spin 1s ease-in-out infinite;
+    animation: spin 0.8s linear infinite;
+    margin: 20px auto;
 }
 
 @keyframes spin {
-    to {
-        transform: rotate(360deg);
-    }
+    to { transform: rotate(360deg); }
 }
 
-/* Status Indicators */
-.status-connected {
-    color: #4CAF50;
-}
-
-.status-disconnected {
-    color: #dc3545;
-}
-
-.status-warning {
-    color: #ffc107;
-}
-
-/* Racing-specific styles */
+/* === RACING-SPECIFIC COMPONENTS === */
 .car-number {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    background: #333;
-    color: #ffd700;
-    border-radius: 50%;
-    font-weight: bold;
-    font-size: 0.875rem;
+    min-width: 50px;
+    height: 50px;
+    padding: 8px;
+    background: linear-gradient(135deg, var(--racing-orange) 0%, #ff8c61 100%);
+    color: var(--white);
+    font-size: 1.5rem;
+    font-weight: 900;
+    border-radius: 8px;
+    box-shadow: var(--shadow-md);
 }
 
 .lap-time {
     font-family: 'Courier New', monospace;
-    font-weight: 600;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--racing-green-light);
 }
 
-.best-time {
-    color: #4CAF50;
-}
-
-.current-time {
-    color: #ffc107;
-}
-
-/* Flag indicators */
 .flag-indicator {
     display: inline-block;
-    width: 1rem;
-    height: 1rem;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
-    margin-right: 0.5rem;
+    margin-right: 8px;
+    box-shadow: var(--shadow-sm);
 }
 
 .flag-safe {
-    background: #4CAF50;
+    background: var(--flag-safe);
 }
 
 .flag-hazard {
-    background: #ffc107;
+    background: var(--flag-hazard);
 }
 
 .flag-danger {
-    background: #dc3545;
+    background: var(--flag-danger);
 }
 
 .flag-finish {
-    background: repeating-linear-gradient(
-        45deg,
-        #000,
-        #000 3px,
-        #fff 3px,
-        #fff 6px
-    );
+    background: var(--flag-finish);
+    background-size: 20px 20px;
 }
 
-/* Utility Classes */
-.text-center {
-    text-align: center;
-}
+/* === UTILITY CLASSES === */
+.text-center { text-align: center; }
+.text-left { text-align: left; }
+.text-right { text-align: right; }
 
-.text-left {
-    text-align: left;
-}
+.d-none { display: none; }
+.d-block { display: block; }
+.d-inline { display: inline; }
+.d-inline-block { display: inline-block; }
+.d-flex { display: flex; }
 
-.text-right {
-    text-align: right;
-}
-
-.text-muted {
-    color: #6c757d;
-}
-
-.text-success {
-    color: #28a745;
-}
-
-.text-warning {
-    color: #ffc107;
-}
-
-.text-danger {
-    color: #dc3545;
-}
-
-.text-info {
-    color: #17a2b8;
-}
-
-.d-none {
-    display: none !important;
-}
-
-.d-block {
-    display: block !important;
-}
-
-.d-inline {
-    display: inline !important;
-}
-
-.d-inline-block {
-    display: inline-block !important;
-}
-
-.d-flex {
-    display: flex !important;
-}
-
-.justify-center {
-    justify-content: center;
-}
-
-.justify-between {
-    justify-content: space-between;
-}
-
-.items-center {
-    align-items: center;
-}
+.flex-row { flex-direction: row; }
+.flex-column { flex-direction: column; }
+.justify-center { justify-content: center; }
+.justify-between { justify-content: space-between; }
+.align-center { align-items: center; }
 
 .mt-1 { margin-top: 0.25rem; }
 .mt-2 { margin-top: 0.5rem; }
 .mt-3 { margin-top: 1rem; }
 .mt-4 { margin-top: 1.5rem; }
-.mt-5 { margin-top: 3rem; }
+.mt-5 { margin-top: 2rem; }
 
 .mb-1 { margin-bottom: 0.25rem; }
 .mb-2 { margin-bottom: 0.5rem; }
 .mb-3 { margin-bottom: 1rem; }
 .mb-4 { margin-bottom: 1.5rem; }
-.mb-5 { margin-bottom: 3rem; }
+.mb-5 { margin-bottom: 2rem; }
 
 .p-1 { padding: 0.25rem; }
 .p-2 { padding: 0.5rem; }
 .p-3 { padding: 1rem; }
 .p-4 { padding: 1.5rem; }
-.p-5 { padding: 3rem; }
+.p-5 { padding: 2rem; }
 
-/* Responsive Design Helpers */
+/* === RESPONSIVE HELPERS === */
 @media (max-width: 768px) {
+    html { font-size: 14px; }
+    .container { padding: 15px; }
     h1 { font-size: 2rem; }
-    h2 { font-size: 1.75rem; }
-    h3 { font-size: 1.5rem; }
-    
-    .btn {
-        padding: 0.875rem 1.25rem;
-        font-size: 0.9rem;
-    }
-    
-    .card-body {
-        padding: 1rem;
-    }
 }
 
 @media (max-width: 480px) {
-    html {
-        font-size: 14px;
-    }
-    
+    html { font-size: 13px; }
+    .container { padding: 10px; }
     h1 { font-size: 1.75rem; }
-    h2 { font-size: 1.5rem; }
-    h3 { font-size: 1.25rem; }
-    
-    .btn {
-        width: 100%;
-        margin-bottom: 0.5rem;
-    }
-    
-    .card-body {
-        padding: 0.75rem;
-    }
 }
 
-/* Print Styles */
+/* === PRINT STYLES === */
 @media print {
     body {
-        color: black;
         background: white;
+        color: black;
     }
     
     .btn,
-    .alert,
-    .spinner {
+    .connection-status,
+    .fullscreen-btn,
+    .alert {
         display: none;
     }
     
     .card {
+        border: 1px solid #ddd;
         box-shadow: none;
-        border: 1px solid #ccc;
     }
 }

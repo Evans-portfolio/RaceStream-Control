@@ -38,6 +38,7 @@ function init(socketIO) {
         socket.isAuthenticated = false;
         socket.userRole = null;
         socket.currentRoom = null;
+        socket.editingRaceId = null; // Track which race this socket is editing
 
         // Authentication handlers
         socket.on('authenticate', handleAuthentication);
@@ -64,6 +65,7 @@ function init(socketIO) {
         
         // Data requests
         socket.on('get-race-state', handleGetRaceState);
+        socket.on('get-system-info', handleGetSystemInfo);
         
         // Disconnect handling
         socket.on('disconnect', handleDisconnect);
@@ -424,6 +426,23 @@ function handleDisconnect() {
     const socket = this;
     console.log(`Client disconnected: ${socket.id}`);
     
+    // Auto-cancel race editing if this socket was editing a race
+    if (socket.editingRaceId) {
+        try {
+            const raceState = getRaceState();
+            const race = raceState.getRaceById(socket.editingRaceId);
+            
+            if (race && race.isEditing) {
+                race.stopEditing();
+                saveState(); // Save state after auto-canceling edit
+                broadcastRaceStateUpdate();
+                console.log(`🔄 Auto-cancelled race edit for "${race.name}" due to disconnect (${socket.id})`);
+            }
+        } catch (error) {
+            console.error('Error auto-canceling race edit on disconnect:', error);
+        }
+    }
+    
     if (socket.currentRoom) {
         socket.leave(socket.currentRoom);
     }
@@ -568,6 +587,10 @@ function handleStartEditRace(data) {
         }
 
         race.startEditing();
+        
+        // Track that this socket is editing this race
+        socket.editingRaceId = race.id;
+        
         broadcastRaceStateUpdate();
         
         socket.emit('edit-race-started', { raceId: race.id, race: race.toJSON() });
@@ -705,6 +728,9 @@ function handleSaveRaceEdit(data) {
 
         race.stopEditing();
         
+        // Clear editing tracking
+        socket.editingRaceId = null;
+        
         // Save state after editing race
         saveState();
         
@@ -742,6 +768,10 @@ function handleCancelRaceEdit(data) {
         }
 
         race.stopEditing();
+        
+        // Clear editing tracking
+        socket.editingRaceId = null;
+        
         broadcastRaceStateUpdate();
         
         socket.emit('race-edit-cancelled', { raceId: race.id });
@@ -750,6 +780,42 @@ function handleCancelRaceEdit(data) {
     } catch (error) {
         console.error('Cancel race edit error:', error);
         socket.emit('error', { message: error.message || 'Failed to cancel race edit' });
+    }
+}
+
+// Handle system info request (for main index page)
+function handleGetSystemInfo() {
+    const socket = this;
+    
+    try {
+        const systemInfo = {
+            environment: process.env.NODE_ENV || 'development',
+            raceDurationMs: config.RACE_DURATION_MS,
+            maxCars: config.MAX_CARS,
+            uptime: process.uptime()
+        };
+        
+        socket.emit('system-info-update', systemInfo);
+        
+        // Send updates every second for uptime
+        const intervalId = setInterval(() => {
+            if (!socket.connected) {
+                clearInterval(intervalId);
+                return;
+            }
+            
+            systemInfo.uptime = process.uptime();
+            socket.emit('system-info-update', systemInfo);
+        }, 1000);
+        
+        // Clear interval on disconnect
+        socket.on('disconnect', () => {
+            clearInterval(intervalId);
+        });
+        
+    } catch (error) {
+        console.error('Get system info error:', error);
+        socket.emit('error', { message: 'Failed to get system info' });
     }
 }
 

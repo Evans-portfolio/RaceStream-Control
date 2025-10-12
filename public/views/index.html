@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beachside Racetrack System</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/display.css">
+</head>
+<body class="index-page">
+    <div class="container">
+        <h1>🏁 Beachside Racetrack System</h1>
+        <p class="subtitle">Real-time Race Management & Display System</p>
+        
+        <!-- Employee Interfaces -->
+        <div class="section">
+            <h2>🔐 Employee Interfaces</h2>
+            <p style="opacity: 0.8; margin-bottom: 15px;">Password protected - for authorized personnel only</p>
+            <div class="interface-grid">
+                <a href="/front-desk" class="interface-link employee">
+                    <div class="interface-icon">🖥️</div>
+                    <div>Front Desk</div>
+                    <small style="opacity: 0.8; margin-top: 5px;">Receptionist</small>
+                </a>
+                <a href="/race-control" class="interface-link employee">
+                    <div class="interface-icon">🚦</div>
+                    <div>Race Control</div>
+                    <small style="opacity: 0.8; margin-top: 5px;">Safety Official</small>
+                </a>
+                <a href="/lap-line-tracker" class="interface-link employee">
+                    <div class="interface-icon">⏱️</div>
+                    <div>Lap-line Tracker</div>
+                    <small style="opacity: 0.8; margin-top: 5px;">Observer</small>
+                </a>
+            </div>
+        </div>
+
+        <!-- Public Displays -->
+        <div class="section">
+            <h2>📺 Public Displays</h2>
+            <p style="opacity: 0.8; margin-bottom: 15px;">Real-time information for spectators and drivers</p>
+            <div class="interface-grid">
+                <a href="/leader-board" class="interface-link">
+                    <div class="interface-icon">🏆</div>
+                    <div>Leader Board</div>
+                    <small style="opacity: 0.8; margin-top: 5px;">Live Rankings</small>
+                </a>
+                <a href="/next-race" class="interface-link">
+                    <div class="interface-icon">📋</div>
+                    <div>Next Race</div>
+                    <small style="opacity: 0.8; margin-top: 5px;">Upcoming Session</small>
+                </a>
+                <a href="/race-countdown" class="interface-link">
+                    <div class="interface-icon">⏰</div>
+                    <div>Race Countdown</div>
+                    <small style="opacity: 0.8; margin-top: 5px;">Timer Display</small>
+                </a>
+                <a href="/race-flags" class="interface-link">
+                    <div class="interface-icon">🏁</div>
+                    <div>Race Flags</div>
+                    <small style="opacity: 0.8; margin-top: 5px;">Safety Status</small>
+                </a>
+            </div>
+        </div>
+
+        <!-- System Status -->
+        <div class="section">
+            <h2>📊 System Status</h2>
+            <div class="status-info">
+                <div class="status-card">
+                    <strong>Server Status</strong>
+                    <span id="server-mode" class="loading">Loading...</span>
+                </div>
+                <div class="status-card">
+                    <strong>Race Duration</strong>
+                    <span id="race-duration" class="loading">Loading...</span>
+                </div>
+                <div class="status-card">
+                    <strong>Max Cars</strong>
+                    <span id="max-cars" class="loading">Loading...</span>
+                </div>
+                <div class="status-card">
+                    <strong>System Uptime</strong>
+                    <span id="uptime" class="loading">Loading...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Socket.IO Client -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        // Initialize Socket.IO connection (NO polling, only events!)
+        const socket = io();
+
+        // DOM elements
+        const serverMode = document.getElementById('server-mode');
+        const raceDuration = document.getElementById('race-duration');
+        const maxCars = document.getElementById('max-cars');
+        const uptime = document.getElementById('uptime');
+
+        // Connection status
+        socket.on('connect', () => {
+            console.log('✅ Connected to server');
+            // Request initial system info once
+            socket.emit('get-system-info');
+        });
+
+        socket.on('disconnect', () => {
+            console.log('❌ Disconnected from server');
+        });
+
+        // Receive system info update (push from server, not poll!)
+        socket.on('system-info-update', (data) => {
+            console.log('📊 System info update:', data);
+            updateSystemInfo(data);
+        });
+
+        // Update the UI with system information
+        function updateSystemInfo(data) {
+            // Update server mode
+            if (data.environment) {
+                serverMode.textContent = 
+                    `${data.environment === 'development' ? 'Development' : 'Production'} Mode`;
+                serverMode.classList.remove('loading');
+            }
+
+            // Update race duration
+            if (data.raceDurationMs !== undefined) {
+                raceDuration.textContent = 
+                    `${data.raceDurationMs / 1000 / 60} minutes`;
+                raceDuration.classList.remove('loading');
+            }
+
+            // Update max cars
+            if (data.maxCars !== undefined) {
+                maxCars.textContent = `${data.maxCars} cars`;
+                maxCars.classList.remove('loading');
+            }
+
+            // Update uptime
+            if (data.uptime !== undefined) {
+                const uptimeSeconds = Math.floor(data.uptime);
+                const hours = Math.floor(uptimeSeconds / 3600);
+                const minutes = Math.floor((uptimeSeconds % 3600) / 60);
+                const seconds = uptimeSeconds % 60;
+                uptime.textContent = `${hours}h ${minutes}m ${seconds}s`;
+                uptime.classList.remove('loading');
+            }
+        }
+    </script>
+</body>
+</html>
