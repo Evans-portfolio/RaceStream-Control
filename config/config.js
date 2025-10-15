@@ -30,24 +30,20 @@ const config = {
     RACE_FLAGS: 'race-flags'
   },
   
-  // Race modes
+  // Race modes (only 4 modes from tests 15-18)
   RACE_MODES: {
-    PREPARING: 'preparing',  // Before race starts
     SAFE: 'safe',           // Green flag - normal racing
     HAZARD: 'hazard',       // Yellow flag - caution
-    DANGER: 'danger',       // Red flag - stop
-    FINISH: 'finish',       // Chequered flag - race over
-    ENDED: 'ended'          // Race session completely finished
+    DANGER: 'danger',       // Red flag - stop (also default when no race)
+    FINISH: 'finish'        // Chequered flag - race over
   },
   
-  // Flag display colors
+  // Flag display colors (tests 15-18)
   FLAG_COLORS: {
     safe: '#4CAF50',      // Green
     hazard: '#FFC107',    // Yellow  
     danger: '#F44336',    // Red
-    finish: 'checkered',  // Black and white pattern
-    preparing: '#9E9E9E', // Gray
-    ended: '#9E9E9E'      // Gray
+    finish: 'checkered'   // Black and white pattern
   }
 };
 

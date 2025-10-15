@@ -17,6 +17,9 @@ class RaceState {
         this.timerInterval = null;
         this.raceStartTime = null;
         this.raceDurationMs = config.RACE_DURATION_MS;
+        
+        // Auto-finish tracking
+        this._autoFinishOldMode = null;  // Stores the mode before auto-finish
     }
   
     // Get complete state snapshot for clients
@@ -66,13 +69,14 @@ class RaceState {
         this.currentRace = this.nextRace;
         this.nextRace = this.upcomingRaces.shift() || null;
 
-        // Set race mode to safe (green flag)
+        // Set race mode to SAFE (green flag)
         this.mode = config.RACE_MODES.SAFE;
 
         // Start the timer
         this.startTimer();
 
         console.log(`Started race: ${this.currentRace.name}`);
+        console.log('Race started in SAFE mode');
         return this.currentRace;
     }
 
@@ -104,15 +108,41 @@ class RaceState {
             return;
         }
 
+        // Don't update timer if no active race
+        if (!this.currentRace) {
+            return;
+        }
+
         const elapsed = Date.now() - this.raceStartTime;
         const remaining = Math.max(0, this.raceDurationMs - elapsed);
         
         this.timer.remainingTime = remaining;
 
-        // Auto-finish race when timer expires
-        if (remaining <= 0 && this.mode !== config.RACE_MODES.FINISH) {
+        // Auto-finish race when timer expires (only if race is still active)
+        if (remaining <= 0 && this.mode !== config.RACE_MODES.FINISH && this.currentRace) {
             console.log('Race timer expired - auto-finishing race');
-            this.setRaceMode(config.RACE_MODES.FINISH);
+            const result = this.setRaceMode(config.RACE_MODES.FINISH);
+            // Mark that this was an auto-finish
+            this._autoFinished = true;
+            this._autoFinishBroadcasted = false;  // Will be set to true after broadcast
+            this._autoFinishOldMode = result.oldMode;  // Save old mode for broadcast
+            
+            // Return flag indicating mode was changed (for broadcasting)
+            return { ...this.timer, modeChanged: true, newMode: config.RACE_MODES.FINISH, oldMode: result.oldMode };
+        }
+        
+        // Continue returning modeChanged flag until broadcast happens
+        if (this.mode === config.RACE_MODES.FINISH && 
+            this._autoFinished && 
+            !this._autoFinishBroadcasted &&
+            this._autoFinishOldMode) {
+            
+            return { 
+                ...this.timer, 
+                modeChanged: true, 
+                newMode: config.RACE_MODES.FINISH,
+                oldMode: this._autoFinishOldMode
+            };
         }
 
         return this.timer;
@@ -135,7 +165,13 @@ class RaceState {
             throw new Error(`Invalid race mode: ${newMode}`);
         }
 
-        // Can't change mode if race is already finished
+        // Don't change if already in this mode (check FIRST to allow duplicate finish clicks)
+        if (this.mode === newMode) {
+            console.log(`Race mode already set to ${newMode}, skipping change`);
+            return { oldMode: this.mode, newMode: this.mode };
+        }
+
+        // Can't change mode to something else if race is already finished
         if (this.mode === config.RACE_MODES.FINISH && newMode !== config.RACE_MODES.FINISH) {
             throw new Error('Cannot change mode after race is finished');
         }
@@ -148,17 +184,23 @@ class RaceState {
     }
 
     // End the current race session
-    endRace() {
+    endRace(autoFinished = false) {
         if (!this.currentRace) {
             throw new Error('No active race to end');
         }
 
-        if (this.mode !== config.RACE_MODES.FINISH) {
-            throw new Error('Race must be in finish mode before ending');
-        }
+        // Note: Mode should already be DANGER (set by handleEndRace before calling this)
+        // We'll keep the mode as is (DANGER) instead of changing it
 
         // Stop timer
         this.stopTimer();
+        
+        // Clear timer data and auto-finish flags
+        this.timer = null;
+        this.raceStartTime = null;
+        this._autoFinished = false;
+        this._autoFinishBroadcasted = false;
+        this._autoFinishOldMode = null;  // Reset old mode
 
         // Move current race to history
         this.raceHistory.push(this.currentRace);
@@ -167,19 +209,15 @@ class RaceState {
         const completedRace = this.currentRace;
         this.currentRace = null;
 
-        // Set mode to ended
-        this.mode = config.RACE_MODES.ENDED;
+        // Keep mode as DANGER (already set by handleEndRace)
+        // The mode will transition to PREPARING when next race starts
 
-        // If there's a next race waiting, prepare it
-        if (this.nextRace) {
-            // After a short delay, set mode back to preparing
-            setTimeout(() => {
-                this.mode = config.RACE_MODES.PREPARING;
-            }, 2000);
-        }
+        // If there's a next race waiting, it will be shown in DANGER mode
+        // until Safety Official starts it
 
-        console.log(`Ended race: ${completedRace.name}`);
-        return completedRace;
+        console.log(`Ended race: ${completedRace.name}${autoFinished ? ' (auto-finished)' : ''}`);
+        console.log(`Race mode remains: ${this.mode} (track unsafe for staff work)`);
+        return { race: completedRace, autoFinished };
     }
 
     // Record a lap for a car
@@ -221,6 +259,27 @@ class RaceState {
         }
 
         throw new Error('Race not found or cannot be deleted');
+    }
+
+    // Get race by ID
+    getRaceById(raceId) {
+        // Check current race
+        if (this.currentRace && this.currentRace.id === raceId) {
+            return this.currentRace;
+        }
+
+        // Check next race
+        if (this.nextRace && this.nextRace.id === raceId) {
+            return this.nextRace;
+        }
+
+        // Check upcoming races
+        const race = this.upcomingRaces.find(r => r.id === raceId);
+        if (race) {
+            return race;
+        }
+
+        return null;
     }
 
     // Get race statistics
@@ -267,6 +326,82 @@ class RaceState {
     cleanup() {
         this.stopTimer();
         console.log('Race state cleaned up');
+    }
+
+    // Serialize state for persistence
+    serialize() {
+        return {
+            currentRace: this.currentRace ? this.currentRace.toJSON() : null,
+            nextRace: this.nextRace ? this.nextRace.toJSON() : null,
+            upcomingRaces: this.upcomingRaces.map(race => race.toJSON()),
+            mode: this.mode,
+            timer: this.timer,
+            raceStartTime: this.raceStartTime,
+            raceDurationMs: this.raceDurationMs,
+            _autoFinishOldMode: this._autoFinishOldMode
+        };
+    }
+
+    // Restore state from persisted data
+    restore(data) {
+        const Race = require('./Race');
+        
+        // Restore races
+        if (data.currentRace) {
+            this.currentRace = Race.fromJSON(data.currentRace);
+        }
+        if (data.nextRace) {
+            this.nextRace = Race.fromJSON(data.nextRace);
+        }
+        if (data.upcomingRaces && Array.isArray(data.upcomingRaces)) {
+            this.upcomingRaces = data.upcomingRaces.map(raceData => Race.fromJSON(raceData));
+        }
+
+        // Restore mode
+        this.mode = data.mode || config.RACE_MODES.PREPARING;
+        this._autoFinishOldMode = data._autoFinishOldMode || null;
+
+        // Restore timer if there was an active race
+        if (data.raceStartTime && this.currentRace) {
+            this.raceStartTime = data.raceStartTime;
+            this.raceDurationMs = data.raceDurationMs || this.raceDurationMs;
+
+            const elapsed = Date.now() - this.raceStartTime;
+            const remaining = Math.max(0, this.raceDurationMs - elapsed);
+
+            console.log(`⏱️  Restoring timer: ${Math.floor(elapsed / 1000)}s elapsed, ${Math.floor(remaining / 1000)}s remaining`);
+
+            // Check if race should have finished while server was down
+            if (remaining === 0) {
+                console.log('⚠️  Race expired during downtime, setting to FINISH mode');
+                this.mode = config.RACE_MODES.FINISH;
+                this.timer = {
+                    startTime: this.raceStartTime,
+                    durationMs: this.raceDurationMs,
+                    remainingTime: 0
+                };
+            } else {
+                // Resume timer with remaining time
+                this.timer = {
+                    startTime: this.raceStartTime,
+                    durationMs: this.raceDurationMs,
+                    remainingTime: remaining
+                };
+
+                // Restart the interval
+                if (this.timerInterval) {
+                    clearInterval(this.timerInterval);
+                }
+                
+                this.timerInterval = setInterval(() => {
+                    this.updateTimer();
+                }, 1000);
+
+                console.log('✅ Timer resumed successfully');
+            }
+        }
+
+        console.log('✅ Race state restored from persistence');
     }
 }
 

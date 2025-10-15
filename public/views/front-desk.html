@@ -4,351 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>🏁 Front Desk - Beachside Racetrack</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Arial', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .header h1 {
-            font-size: 2.5rem;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-            margin-bottom: 10px;
-        }
-
-        .subtitle {
-            font-size: 1.2rem;
-            opacity: 0.9;
-        }
-
-        /* Authentication Modal */
-        .auth-modal {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.8);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-        }
-
-        .auth-form {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            padding: 40px;
-            border-radius: 15px;
-            text-align: center;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            max-width: 400px;
-            width: 90%;
-        }
-
-        .auth-form h2 {
-            margin-bottom: 20px;
-            font-size: 1.8rem;
-        }
-
-        .auth-form input {
-            width: 100%;
-            padding: 15px;
-            border: none;
-            border-radius: 8px;
-            font-size: 1.1rem;
-            margin-bottom: 20px;
-            text-align: center;
-        }
-
-        .auth-form button {
-            width: 100%;
-            padding: 15px;
-            background: #4CAF50;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 1.1rem;
-            cursor: pointer;
-            transition: background 0.3s ease;
-        }
-
-        .auth-form button:hover {
-            background: #45a049;
-        }
-
-        .auth-error {
-            color: #ff6b6b;
-            margin-top: 10px;
-            font-size: 0.9rem;
-        }
-
-        /* Main Interface */
-        .main-interface {
-            display: none;
-        }
-
-        .interface-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-            margin-bottom: 30px;
-        }
-
-        .panel {
-            background: rgba(255,255,255,0.1);
-            border-radius: 15px;
-            padding: 25px;
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255,255,255,0.2);
-        }
-
-        .panel h3 {
-            font-size: 1.5rem;
-            margin-bottom: 20px;
-            color: #ffd700;
-            text-align: center;
-        }
-
-        /* Race Management Panel */
-        .race-form {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .race-form input, .race-form button {
-            padding: 12px;
-            border: none;
-            border-radius: 8px;
-            font-size: 1rem;
-        }
-
-        .race-form input {
-            background: rgba(255,255,255,0.9);
-            color: #333;
-        }
-
-        .race-form button {
-            background: #4CAF50;
-            color: white;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .race-form button:hover {
-            background: #45a049;
-            transform: translateY(-2px);
-        }
-
-        /* Driver Management */
-        .driver-input-section {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-
-        .driver-input-section input {
-            flex: 1;
-        }
-
-        .driver-input-section button {
-            padding: 12px 20px;
-            background: #2196F3;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: background 0.3s ease;
-        }
-
-        .driver-input-section button:hover {
-            background: #1976D2;
-        }
-
-        .drivers-list {
-            max-height: 300px;
-            overflow-y: auto;
-            background: rgba(0,0,0,0.2);
-            border-radius: 8px;
-            padding: 10px;
-        }
-
-        .driver-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px;
-            margin-bottom: 5px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 5px;
-            transition: background 0.3s ease;
-        }
-
-        .driver-item:hover {
-            background: rgba(255,255,255,0.15);
-        }
-
-        .driver-info {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .car-badge {
-            background: #333;
-            color: #ffd700;
-            padding: 5px 10px;
-            border-radius: 15px;
-            font-weight: bold;
-            min-width: 50px;
-            text-align: center;
-        }
-
-        .remove-driver {
-            background: #f44336;
-            color: white;
-            border: none;
-            padding: 5px 10px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 0.8rem;
-        }
-
-        .remove-driver:hover {
-            background: #d32f2f;
-        }
-
-        /* Upcoming Races Panel */
-        .races-list {
-            max-height: 400px;
-            overflow-y: auto;
-        }
-
-        .race-item {
-            background: rgba(255,255,255,0.1);
-            border-radius: 10px;
-            padding: 20px;
-            margin-bottom: 15px;
-            transition: all 0.3s ease;
-        }
-
-        .race-item:hover {
-            background: rgba(255,255,255,0.15);
-            transform: translateY(-2px);
-        }
-
-        .race-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-        }
-
-        .race-title {
-            font-size: 1.2rem;
-            font-weight: bold;
-        }
-
-        .race-actions {
-            display: flex;
-            gap: 10px;
-        }
-
-        .race-actions button {
-            padding: 8px 15px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 0.9rem;
-            transition: all 0.3s ease;
-        }
-
-        .edit-race {
-            background: #ff9800;
-            color: white;
-        }
-
-        .edit-race:hover {
-            background: #f57c00;
-        }
-
-        .delete-race {
-            background: #f44336;
-            color: white;
-        }
-
-        .delete-race:hover {
-            background: #d32f2f;
-        }
-
-        .race-stats {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.9rem;
-            opacity: 0.8;
-        }
-
-        .no-data {
-            text-align: center;
-            padding: 40px 20px;
-            opacity: 0.7;
-            font-size: 1.1rem;
-        }
-
-        .connection-status {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background: rgba(0,0,0,0.7);
-            color: white;
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-size: 0.9rem;
-        }
-
-        .connected { color: #4CAF50; }
-        .disconnected { color: #F44336; }
-
-        .status-bar {
-            background: rgba(0,0,0,0.3);
-            padding: 15px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            text-align: center;
-        }
-
-        /* Responsive design */
-        @media (max-width: 768px) {
-            .interface-grid {
-                grid-template-columns: 1fr;
-            }
-            .header h1 {
-                font-size: 2rem;
-            }
-            .driver-input-section {
-                flex-direction: column;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/admin.css">
 </head>
 <body>
     <!-- Authentication Modal -->
@@ -371,7 +28,7 @@
             </div>
 
             <div class="status-bar">
-                <span>Welcome, Receptionist! Manage race sessions and drivers below.</span>
+                <span>Welcome, Receptionist! Manage race sessions and drivers.</span>
             </div>
 
             <div class="interface-grid">
@@ -387,6 +44,17 @@
                         <h4>Add Drivers</h4>
                         <div class="driver-input-section">
                             <input type="text" id="driver-name" placeholder="Driver Name" maxlength="30">
+                            <select id="car-number-select" title="Select car number (or leave Auto for automatic assignment)">
+                                <option value="auto">🚗 Auto</option>
+                                <option value="1">Car #1</option>
+                                <option value="2">Car #2</option>
+                                <option value="3">Car #3</option>
+                                <option value="4">Car #4</option>
+                                <option value="5">Car #5</option>
+                                <option value="6">Car #6</option>
+                                <option value="7">Car #7</option>
+                                <option value="8">Car #8</option>
+                            </select>
                             <button onclick="addDriver()">Add</button>
                         </div>
                         
@@ -419,6 +87,8 @@
         let isAuthenticated = false;
         let currentDrivers = [];
         let races = [];
+        let editingRaceId = null; // Track which race is being edited
+        let editingRaceBackup = null; // Backup of race data before editing
 
         // DOM elements
         const authModal = document.getElementById('auth-modal');
@@ -427,14 +97,32 @@
         const authError = document.getElementById('auth-error');
         const connectionStatus = document.getElementById('connection-status');
         const driverNameInput = document.getElementById('driver-name');
+        const carNumberSelect = document.getElementById('car-number-select');
         const currentDriversList = document.getElementById('current-drivers');
         const racesList = document.getElementById('races-list');
         const newRaceForm = document.getElementById('new-race-form');
+        const statusBar = document.querySelector('.status-bar span');
+
+        // Notification types
+        const NotificationTypes = {
+            SUCCESS: { bg: '#4CAF50', color: 'white', icon: '✅' },
+            ERROR: { bg: '#f44336', color: 'white', icon: '❌' },
+            WARNING: { bg: '#ff9800', color: 'white', icon: '⚠️' },
+            INFO: { bg: '#2196F3', color: 'white', icon: 'ℹ️' },
+            EDITING: { bg: '#FFC107', color: '#333', icon: '✏️' }
+        };
 
         // Initialize
         function init() {
-            // Focus on access key input
-            accessKeyInput.focus();
+            // Check for saved access key in sessionStorage
+            const savedKey = sessionStorage.getItem('frontDeskAccessKey');
+            if (savedKey) {
+                // Auto-connect with saved key
+                initializeSocket(savedKey);
+            } else {
+                // Focus on access key input
+                accessKeyInput.focus();
+            }
             
             // Handle Enter key in access key input
             accessKeyInput.addEventListener('keypress', (e) => {
@@ -455,6 +143,9 @@
                 e.preventDefault();
                 createRaceSession();
             });
+
+            // Initialize car number dropdown
+            updateAvailableCarNumbers();
         }
 
         // Authentication
@@ -467,13 +158,22 @@
             }
 
             // Clear previous error
-            authError.textContent = '';
+            showAuthError(''); // Use showAuthError to properly hide the element
             
             // Initialize socket connection with auth
             initializeSocket(accessKey);
         }
 
         function initializeSocket(accessKey) {
+            // If socket already connected, just re-authenticate
+            if (socket && socket.connected) {
+                socket.emit('authenticate', {
+                    interface: 'front-desk',
+                    accessKey: accessKey
+                });
+                return;
+            }
+
             socket = io();
             
             socket.on('connect', () => {
@@ -497,14 +197,23 @@
                 authModal.style.display = 'none';
                 mainInterface.style.display = 'block';
                 
+                // Save access key to sessionStorage for auto-reconnect
+                sessionStorage.setItem('frontDeskAccessKey', accessKey);
+                
                 // Join front desk room
                 socket.emit('join-room', 'front-desk');
                 
                 // Request initial data
                 socket.emit('get-race-state');
+                
+                // Show welcome message
+                updateStatusBar();
             });
 
             socket.on('auth-failure', (data) => {
+                // Remove invalid key from sessionStorage
+                sessionStorage.removeItem('frontDeskAccessKey');
+                
                 setTimeout(() => {
                     showAuthError(data.message || 'Invalid access key');
                     accessKeyInput.value = '';
@@ -514,27 +223,64 @@
 
             // Race state updates
             socket.on('race-state-update', (data) => {
+                races = data; // Store race state globally for editRace function
                 updateRacesList(data);
             });
 
             // Success confirmations
             socket.on('race-created', (data) => {
-                showSuccess('Race session created successfully!');
+                showNotification('Race session created successfully!', NotificationTypes.SUCCESS);
                 clearNewRaceForm();
                 // Data will be updated via race-state-update event
             });
 
             socket.on('driver-added', (data) => {
-                showSuccess(`Driver ${data.driver.name} added to race!`);
+                showNotification(`Driver ${data.driver.name} added to race!`, NotificationTypes.SUCCESS);
             });
 
             socket.on('error', (data) => {
-                showError(data.message || 'An error occurred');
+                showNotification(data.message || 'An error occurred', NotificationTypes.ERROR);
+            });
+
+            // Edit race events
+            socket.on('edit-race-started', (data) => {
+                console.log('Edit started for race:', data.raceId);
+            });
+
+            socket.on('race-edit-saved', (data) => {
+                showNotification('Race updated successfully!', NotificationTypes.SUCCESS);
+                editingRaceId = null;
+                editingRaceBackup = null;
+                clearNewRaceForm();
+            });
+
+            socket.on('race-edit-cancelled', (data) => {
+                editingRaceId = null;
+                editingRaceBackup = null;
+                clearNewRaceForm();
+                updateStatusBar(); // Clear "Editing" notification
+            });
+
+            socket.on('driver-added-to-race', (data) => {
+                console.log('Driver added to race:', data);
+            });
+
+            socket.on('driver-removed-from-race', (data) => {
+                console.log('Driver removed from race:', data);
+            });
+
+            socket.on('driver-updated', (data) => {
+                console.log('Driver updated:', data);
             });
         }
 
         function showAuthError(message) {
             authError.textContent = message;
+            if (message) {
+                authError.classList.add('visible');
+            } else {
+                authError.classList.remove('visible');
+            }
         }
 
         // Driver management
@@ -542,41 +288,56 @@
             const name = driverNameInput.value.trim();
             
             if (!name) {
-                showError('Please enter a driver name');
-                return;
-            }
-
-            if (name.length > 30) {
-                showError('Driver name too long (max 30 characters)');
+                showNotification('Please enter a driver name', NotificationTypes.WARNING);
                 return;
             }
 
             // Check for duplicate names
             if (currentDrivers.some(d => d.name.toLowerCase() === name.toLowerCase())) {
-                showError('Driver name already exists');
+                showNotification('Driver name already exists', NotificationTypes.WARNING);
                 return;
             }
 
             if (currentDrivers.length >= 8) {
-                showError('Maximum 8 drivers per race');
+                showNotification('Maximum 8 drivers per race', NotificationTypes.WARNING);
                 return;
+            }
+
+            // Get selected car number
+            const selectedCarNumber = carNumberSelect.value;
+            let carNumber;
+            
+            if (selectedCarNumber === 'auto') {
+                // Auto-assign next available number
+                carNumber = getNextCarNumber();
+            } else {
+                // Use selected number
+                carNumber = parseInt(selectedCarNumber);
+                
+                // Check if number is already taken
+                if (currentDrivers.some(d => d.carNumber === carNumber)) {
+                    showNotification(`Car #${carNumber} is already assigned`, NotificationTypes.WARNING);
+                    return;
+                }
             }
 
             // Add driver to temporary list
             const driver = {
                 name: name,
-                carNumber: getNextCarNumber()
+                carNumber: carNumber
             };
 
             currentDrivers.push(driver);
             driverNameInput.value = '';
+            carNumberSelect.value = 'auto'; // Reset to auto
             updateCurrentDriversList();
+            updateAvailableCarNumbers(); // Update dropdown options
         }
 
         function removeDriver(index) {
             currentDrivers.splice(index, 1);
-            reassignCarNumbers();
             updateCurrentDriversList();
+            updateAvailableCarNumbers(); // Update dropdown options
         }
 
         function getNextCarNumber() {
@@ -589,9 +350,20 @@
             return 1; // Fallback
         }
 
-        function reassignCarNumbers() {
-            currentDrivers.forEach((driver, index) => {
-                driver.carNumber = index + 1;
+        function updateAvailableCarNumbers() {
+            const usedNumbers = currentDrivers.map(d => d.carNumber);
+            
+            // Update dropdown options
+            const options = carNumberSelect.querySelectorAll('option');
+            options.forEach(option => {
+                if (option.value === 'auto') {
+                    // "Auto" option is always enabled
+                    option.disabled = false;
+                } else {
+                    const carNumber = parseInt(option.value);
+                    // Disable if car number is already used
+                    option.disabled = usedNumbers.includes(carNumber);
+                }
             });
         }
 
@@ -617,7 +389,7 @@
         // Race session management
         function createRaceSession() {
             if (currentDrivers.length === 0) {
-                showError('Please add at least one driver');
+                showNotification('Please add at least one driver', NotificationTypes.WARNING);
                 return;
             }
 
@@ -635,6 +407,7 @@
             document.getElementById('race-name').value = '';
             currentDrivers = [];
             updateCurrentDriversList();
+            updateAvailableCarNumbers(); // Reset car number dropdown
         }
 
         function updateRacesList(raceState) {
@@ -655,13 +428,24 @@
                 return;
             }
 
-            const html = upcomingRaces.map((race, index) => `
-                <div class="race-item">
+            const html = upcomingRaces.map((race, index) => {
+                const isEditing = race.isEditing || false;
+                const editingClass = isEditing ? 'race-editing' : '';
+                const editingBadge = isEditing ? '<span class="editing-badge">✏️ Being Edited</span>' : '';
+                const queueNumber = index + 1; // Race queue number (1, 2, 3...)
+                
+                return `
+                <div class="race-item ${editingClass}">
                     <div class="race-header">
-                        <div class="race-title">${race.name || `Race Session ${index + 1}`}</div>
+                        <div class="race-title">
+                            <span class="queue-number">#${queueNumber}</span>
+                            ${race.name || `Race Session ${index + 1}`} ${editingBadge}
+                        </div>
                         <div class="race-actions">
-                            <button class="edit-race" onclick="editRace('${race.id}')">Edit</button>
-                            <button class="delete-race" onclick="deleteRace('${race.id}')">Delete</button>
+                            <button class="edit-race" onclick="editRace('${race.id}')" ${isEditing ? 'disabled' : ''}>
+                                ${isEditing ? '✏️ Editing...' : 'Edit'}
+                            </button>
+                            <button class="delete-race" onclick="deleteRace('${race.id}')" ${isEditing ? 'disabled' : ''}>Delete</button>
                         </div>
                     </div>
                     <div class="race-stats">
@@ -669,13 +453,154 @@
                         <span>Cars: ${race.drivers ? race.drivers.map(d => `#${d.carNumber}`).join(', ') : 'None'}</span>
                     </div>
                 </div>
-            `).join('');
+            `}).join('');
 
             racesList.innerHTML = html;
         }
 
         function editRace(raceId) {
-            showError('Edit functionality coming soon!');
+            // Find the race to edit
+            const raceState = races; // races is already populated from race-state-update
+            let race = null;
+            
+            // Search in all races
+            if (raceState.nextRace && raceState.nextRace.id === raceId) {
+                race = raceState.nextRace;
+            } else if (raceState.upcomingRaces) {
+                race = raceState.upcomingRaces.find(r => r.id === raceId);
+            }
+
+            if (!race) {
+                showNotification('Race not found', NotificationTypes.ERROR);
+                return;
+            }
+
+            if (race.startedAt) {
+                showNotification('Cannot edit a race that has already started', NotificationTypes.ERROR);
+                return;
+            }
+
+            // Save backup for cancel
+            editingRaceBackup = JSON.parse(JSON.stringify(race));
+            editingRaceId = raceId;
+
+            // Load race data into the form
+            document.getElementById('race-name').value = race.name || '';
+            currentDrivers = race.drivers ? [...race.drivers] : [];
+            updateCurrentDriversList();
+            updateAvailableCarNumbers(); // Update dropdown based on loaded drivers
+
+            // Update UI to show edit mode
+            const createBtn = newRaceForm.querySelector('button[type="submit"]');
+            createBtn.textContent = '💾 Save Changes';
+            createBtn.onclick = (e) => {
+                e.preventDefault();
+                saveRaceEdit();
+            };
+
+            // Add cancel button if it doesn't exist
+            let cancelBtn = document.getElementById('cancel-edit-btn');
+            if (!cancelBtn) {
+                cancelBtn = document.createElement('button');
+                cancelBtn.id = 'cancel-edit-btn';
+                cancelBtn.type = 'button';
+                cancelBtn.textContent = '❌ Cancel Edit';
+                cancelBtn.style.background = '#9E9E9E';
+                cancelBtn.style.marginTop = '10px';
+                cancelBtn.onclick = cancelRaceEdit;
+                newRaceForm.appendChild(cancelBtn);
+            }
+
+            // Notify server that editing started
+            socket.emit('start-edit-race', { raceId });
+
+            // Scroll to form
+            document.querySelector('.panel').scrollIntoView({ behavior: 'smooth' });
+            
+            showNotification(`Editing: ${race.name || 'Race Session'}`, NotificationTypes.EDITING, 0);
+        }
+
+        function saveRaceEdit() {
+            if (!editingRaceId) {
+                showNotification('No race is being edited', NotificationTypes.ERROR);
+                return;
+            }
+
+            if (currentDrivers.length === 0) {
+                showNotification('Please add at least one driver', NotificationTypes.WARNING);
+                return;
+            }
+
+            // Send updates to server
+            // First, sync all drivers
+            const race = editingRaceBackup;
+            const oldDrivers = race.drivers || [];
+            
+            // Find removed drivers
+            oldDrivers.forEach(oldDriver => {
+                const stillExists = currentDrivers.find(d => d.carNumber === oldDriver.carNumber);
+                if (!stillExists) {
+                    socket.emit('remove-race-driver', { 
+                        raceId: editingRaceId, 
+                        carNumber: oldDriver.carNumber 
+                    });
+                }
+            });
+
+            // Find added drivers
+            currentDrivers.forEach(newDriver => {
+                const existed = oldDrivers.find(d => d.carNumber === newDriver.carNumber);
+                if (!existed) {
+                    socket.emit('add-race-driver', { 
+                        raceId: editingRaceId, 
+                        name: newDriver.name,
+                        carNumber: newDriver.carNumber
+                    });
+                } else if (existed.name !== newDriver.name) {
+                    // Updated driver name
+                    socket.emit('update-race-driver', {
+                        raceId: editingRaceId,
+                        carNumber: newDriver.carNumber,
+                        newName: newDriver.name
+                    });
+                }
+            });
+
+            // Finish editing
+            socket.emit('save-race-edit', { raceId: editingRaceId });
+
+            // Reset form
+            resetFormToCreateMode();
+        }
+
+        function cancelRaceEdit() {
+            if (!editingRaceId) {
+                return;
+            }
+
+            if (confirm('Are you sure you want to cancel editing? All changes will be lost.')) {
+                socket.emit('cancel-race-edit', { raceId: editingRaceId });
+                resetFormToCreateMode();
+                updateStatusBar(); // Clear "Editing" notification
+            }
+        }
+
+        function resetFormToCreateMode() {
+            editingRaceId = null;
+            editingRaceBackup = null;
+            
+            // Reset form
+            const createBtn = newRaceForm.querySelector('button[type="submit"]');
+            createBtn.textContent = '🚀 Create Race Session';
+            createBtn.onclick = null;
+            
+            // Remove cancel button
+            const cancelBtn = document.getElementById('cancel-edit-btn');
+            if (cancelBtn) {
+                cancelBtn.remove();
+            }
+
+            clearNewRaceForm();
         }
 
         function deleteRace(raceId) {
@@ -684,15 +609,50 @@
             }
         }
 
-        // Utility functions
+        // Status bar notification system
+        function showNotification(message, type = NotificationTypes.INFO, duration = 3000) {
+            const style = type;
+            statusBar.textContent = `${style.icon} ${message}`;
+            statusBar.parentElement.style.background = style.bg;
+            statusBar.style.color = style.color;
+            
+            // Auto-hide after duration (0 = permanent until next notification)
+            if (duration > 0) {
+                setTimeout(() => {
+                    updateStatusBar();
+                }, duration);
+            }
+        }
+
+        function updateStatusBar() {
+            // Calculate statistics
+            const upcomingCount = races.upcomingRaces ? races.upcomingRaces.length : 0;
+            const nextRaceCount = races.nextRace ? 1 : 0;
+            const totalRaces = nextRaceCount + upcomingCount;
+            
+            let totalDrivers = 0;
+            if (races.nextRace && races.nextRace.drivers) {
+                totalDrivers += races.nextRace.drivers.length;
+            }
+            if (races.upcomingRaces) {
+                races.upcomingRaces.forEach(race => {
+                    if (race.drivers) totalDrivers += race.drivers.length;
+                });
+            }
+            
+            // Show statistics
+            statusBar.textContent = `📊 ${totalRaces} race session${totalRaces !== 1 ? 's' : ''} • ${totalDrivers} driver${totalDrivers !== 1 ? 's' : ''}`;
+            statusBar.parentElement.style.background = 'rgba(255, 255, 255, 0.95)';
+            statusBar.style.color = '#424242';
+        }
+
+        // Utility functions (kept for compatibility, redirect to showNotification)
         function showSuccess(message) {
-            // Simple alert for now - could be improved with better UI
-            alert('✅ ' + message);
+            showNotification(message, NotificationTypes.SUCCESS);
         }
 
         function showError(message) {
-            // Simple alert for now - could be improved with better UI  
-            alert('❌ ' + message);
+            showNotification(message, NotificationTypes.ERROR);
         }
 
         // Initialize when page loads

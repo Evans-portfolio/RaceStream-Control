@@ -4,434 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>🏁 Race Control - Beachside Racetrack</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Arial', sans-serif;
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
-            color: white;
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .header h1 {
-            font-size: 2.5rem;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-            margin-bottom: 10px;
-        }
-
-        .subtitle {
-            font-size: 1.2rem;
-            opacity: 0.9;
-        }
-
-        /* Authentication Modal */
-        .auth-modal {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.8);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-        }
-
-        .auth-form {
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
-            padding: 40px;
-            border-radius: 15px;
-            text-align: center;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            max-width: 400px;
-            width: 90%;
-        }
-
-        .auth-form h2 {
-            margin-bottom: 20px;
-            font-size: 1.8rem;
-        }
-
-        .auth-form input {
-            width: 100%;
-            padding: 15px;
-            border: none;
-            border-radius: 8px;
-            font-size: 1.1rem;
-            margin-bottom: 20px;
-            text-align: center;
-        }
-
-        .auth-form button {
-            width: 100%;
-            padding: 15px;
-            background: #4CAF50;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 1.1rem;
-            cursor: pointer;
-            transition: background 0.3s ease;
-        }
-
-        .auth-form button:hover {
-            background: #45a049;
-        }
-
-        .auth-error {
-            color: #ff6b6b;
-            margin-top: 10px;
-            font-size: 0.9rem;
-        }
-
-        /* Main Interface */
-        .main-interface {
-            display: none;
-        }
-
-        .race-status-bar {
-            background: rgba(255,255,255,0.1);
-            padding: 20px;
-            border-radius: 15px;
-            margin-bottom: 30px;
-            text-align: center;
-            backdrop-filter: blur(10px);
-            border: 2px solid rgba(255,255,255,0.2);
-        }
-
-        .race-status-preparing {
-            border-color: #9E9E9E;
-        }
-
-        .race-status-active {
-            border-color: #4CAF50;
-        }
-
-        .race-status-finished {
-            border-color: #FFC107;
-        }
-
-        .status-title {
-            font-size: 1.8rem;
-            margin-bottom: 10px;
-            font-weight: bold;
-        }
-
-        .status-subtitle {
-            font-size: 1.1rem;
-            opacity: 0.8;
-        }
-
-        .control-grid {
-            display: grid;
-            grid-template-columns: 2fr 1fr;
-            gap: 30px;
-            margin-bottom: 30px;
-        }
-
-        .panel {
-            background: rgba(255,255,255,0.1);
-            border-radius: 15px;
-            padding: 25px;
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255,255,255,0.2);
-        }
-
-        .panel h3 {
-            font-size: 1.5rem;
-            margin-bottom: 20px;
-            color: #ffd700;
-            text-align: center;
-        }
-
-        /* Race Control Buttons */
-        .control-section {
-            margin-bottom: 30px;
-        }
-
-        .control-section h4 {
-            font-size: 1.2rem;
-            margin-bottom: 15px;
-            opacity: 0.9;
-        }
-
-        .start-race-btn {
-            width: 100%;
-            padding: 20px;
-            font-size: 1.5rem;
-            font-weight: bold;
-            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
-            color: white;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            margin-bottom: 20px;
-        }
-
-        .start-race-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
-        }
-
-        .start-race-btn:disabled {
-            background: #9E9E9E;
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
-        }
-
-        .flag-controls {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-
-        .flag-btn {
-            padding: 15px;
-            font-size: 1.1rem;
-            font-weight: bold;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .flag-btn:hover {
-            transform: translateY(-2px);
-        }
-
-        .flag-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .flag-btn.active {
-            box-shadow: 0 0 20px rgba(255,255,255,0.5);
-            border: 3px solid white;
-        }
-
-        .flag-safe {
-            background: #4CAF50;
-            color: white;
-        }
-
-        .flag-hazard {
-            background: #FFC107;
-            color: #333;
-        }
-
-        .flag-danger {
-            background: #F44336;
-            color: white;
-        }
-
-        .flag-finish {
-            background: repeating-linear-gradient(
-                45deg,
-                #000,
-                #000 10px,
-                #fff 10px,
-                #fff 20px
-            );
-            color: #333;
-        }
-
-        .end-race-btn {
-            width: 100%;
-            padding: 15px;
-            font-size: 1.2rem;
-            font-weight: bold;
-            background: #ff9800;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .end-race-btn:hover {
-            background: #f57c00;
-            transform: translateY(-2px);
-        }
-
-        .end-race-btn:disabled {
-            background: #9E9E9E;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        /* Race Information Panel */
-        .race-info {
-            text-align: center;
-        }
-
-        .timer-display {
-            font-size: 3rem;
-            font-weight: bold;
-            font-family: 'Courier New', monospace;
-            color: #00ff88;
-            text-shadow: 0 0 10px rgba(0,255,136,0.3);
-            margin-bottom: 20px;
-        }
-
-        .timer-warning {
-            color: #ff9500;
-        }
-
-        .timer-critical {
-            color: #ff3333;
-            animation: pulse 1s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.7; }
-        }
-
-        .race-details {
-            background: rgba(0,0,0,0.2);
-            padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-        }
-
-        .detail-row {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 10px;
-            font-size: 1.1rem;
-        }
-
-        .detail-label {
-            opacity: 0.8;
-        }
-
-        .detail-value {
-            font-weight: bold;
-            color: #ffd700;
-        }
-
-        /* Next Race Panel */
-        .next-race-panel {
-            grid-column: 1 / -1;
-        }
-
-        .drivers-preview {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-top: 15px;
-        }
-
-        .driver-card {
-            background: rgba(255,255,255,0.1);
-            padding: 15px;
-            border-radius: 10px;
-            text-align: center;
-            transition: all 0.3s ease;
-        }
-
-        .driver-card:hover {
-            background: rgba(255,255,255,0.15);
-        }
-
-        .car-number {
-            background: #333;
-            color: #ffd700;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            margin: 0 auto 10px;
-        }
-
-        .driver-name {
-            font-size: 1rem;
-            font-weight: 500;
-        }
-
-        .no-data {
-            text-align: center;
-            padding: 40px 20px;
-            opacity: 0.7;
-            font-size: 1.1rem;
-        }
-
-        .connection-status {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background: rgba(0,0,0,0.7);
-            color: white;
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-size: 0.9rem;
-        }
-
-        .connected { color: #4CAF50; }
-        .disconnected { color: #F44336; }
-
-        .alert-message {
-            background: rgba(255, 193, 7, 0.2);
-            border: 1px solid #FFC107;
-            color: #fff;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            text-align: center;
-        }
-
-        .success-message {
-            background: rgba(76, 175, 80, 0.2);
-            border: 1px solid #4CAF50;
-        }
-
-        .error-message {
-            background: rgba(244, 67, 54, 0.2);
-            border: 1px solid #F44336;
-        }
-
-        /* Responsive design */
-        @media (max-width: 768px) {
-            .control-grid {
-                grid-template-columns: 1fr;
-            }
-            .header h1 {
-                font-size: 2rem;
-            }
-            .timer-display {
-                font-size: 2.5rem;
-            }
-            .flag-controls {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/admin.css">
 </head>
 <body>
     <!-- Authentication Modal -->
@@ -580,7 +154,15 @@
 
         // Initialize
         function init() {
-            accessKeyInput.focus();
+            // Check for saved access key in sessionStorage
+            const savedKey = sessionStorage.getItem('raceControlAccessKey');
+            if (savedKey) {
+                // Auto-connect with saved key
+                initializeSocket(savedKey);
+            } else {
+                // Focus on access key input
+                accessKeyInput.focus();
+            }
             
             accessKeyInput.addEventListener('keypress', (e) => {
                 if (e.key === 'Enter') {
@@ -598,11 +180,20 @@
                 return;
             }
 
-            authError.textContent = '';
+            showAuthError(''); // Use showAuthError to properly hide the element
             initializeSocket(accessKey);
         }
 
         function initializeSocket(accessKey) {
+            // If socket already connected, just re-authenticate
+            if (socket && socket.connected) {
+                socket.emit('authenticate', {
+                    interface: 'race-control',
+                    accessKey: accessKey
+                });
+                return;
+            }
+
             socket = io();
             
             socket.on('connect', () => {
@@ -625,11 +216,17 @@
                 authModal.style.display = 'none';
                 mainInterface.style.display = 'block';
                 
+                // Save access key to sessionStorage for auto-reconnect
+                sessionStorage.setItem('raceControlAccessKey', accessKey);
+                
                 socket.emit('join-room', 'race-control');
                 socket.emit('get-race-state');
             });
 
             socket.on('auth-failure', (data) => {
+                // Remove invalid key from sessionStorage
+                sessionStorage.removeItem('raceControlAccessKey');
+                
                 setTimeout(() => {
                     showAuthError(data.message || 'Invalid access key');
                     accessKeyInput.value = '';
@@ -647,13 +244,58 @@
                 updateTimer(data.remainingTime);
             });
 
+            // Handle race mode changes (including auto-finish)
+            socket.on('race-mode-changed', (data) => {
+                console.log('Race mode changed:', data);
+                currentMode = data.newMode;
+                
+                // If auto-finish, immediately disable all flag buttons except Finish
+                if (data.autoFinish && data.newMode === 'finish') {
+                    console.log('Auto-finish detected - disabling all flags except Finish');
+                    
+                    // Disable all flag buttons immediately
+                    Object.values(flagButtons).forEach(btn => {
+                        if (btn.id !== 'flag-finish') {
+                            btn.disabled = true;
+                        }
+                        btn.classList.remove('active');
+                    });
+                    
+                    // Activate and enable Finish button
+                    if (flagButtons.finish) {
+                        flagButtons.finish.disabled = false;
+                        flagButtons.finish.classList.add('active');
+                    }
+                    
+                    // Enable End Race button
+                    endRaceBtn.disabled = false;
+                }
+                
+                // Update UI immediately
+                if (currentRaceState) {
+                    updateControls(currentRaceState);
+                    updateRaceInfo(currentRaceState);
+                }
+                
+                // Show alert for auto-finish
+                if (data.autoFinish) {
+                    showAlert('⏰ Time expired! Race automatically finished.', 'success');
+                }
+            });
+
             // Success/Error messages
             socket.on('race-started', (data) => {
                 showAlert('Race started successfully!', 'success');
             });
 
             socket.on('race-ended', (data) => {
-                showAlert('Race session ended. Preparing next race...', 'success');
+                const message = data.autoFinished 
+                    ? '⏰ Time expired! Race automatically finished.' 
+                    : 'Race session ended. Preparing next race...';
+                showAlert(message, 'success');
+                // Reset timer display
+                timerDisplay.textContent = '--:--';
+                timerDisplay.className = 'timer-display';
             });
 
             socket.on('mode-changed', (data) => {
@@ -662,11 +304,27 @@
 
             socket.on('error', (data) => {
                 showAlert(data.message || 'An error occurred', 'error');
+                
+                // If error is about changing mode after finish, update UI to reflect finish state
+                if (data.message && data.message.includes('Cannot change mode after race is finished')) {
+                    console.log('Race already finished on server, updating local state');
+                    currentMode = 'finish';
+                    if (currentRaceState) {
+                        currentRaceState.mode = 'finish';
+                        updateControls(currentRaceState);
+                        updateRaceInfo(currentRaceState);
+                    }
+                }
             });
         }
 
         function showAuthError(message) {
             authError.textContent = message;
+            if (message) {
+                authError.classList.add('visible');
+            } else {
+                authError.classList.remove('visible');
+            }
         }
 
         // Interface updates
@@ -682,6 +340,9 @@
         function updateStatusBar(raceState) {
             raceStatusBar.className = 'race-status-bar';
             
+            // Check if there's an active race
+            const hasActiveRace = raceState.currentRace !== null;
+            
             switch (currentMode) {
                 case 'preparing':
                     raceStatusBar.classList.add('race-status-preparing');
@@ -690,10 +351,22 @@
                     break;
                 case 'safe':
                 case 'hazard':
-                case 'danger':
                     raceStatusBar.classList.add('race-status-active');
                     statusTitle.textContent = 'Race in Progress';
                     statusSubtitle.textContent = `Current mode: ${getModeText(currentMode)}`;
+                    break;
+                case 'danger':
+                    // Danger can be during race OR after race ends
+                    if (hasActiveRace) {
+                        raceStatusBar.classList.add('race-status-active');
+                        statusTitle.textContent = 'Race in Progress';
+                        statusSubtitle.textContent = `Current mode: ${getModeText(currentMode)}`;
+                    } else {
+                        // After race ended - track unsafe for staff work
+                        raceStatusBar.classList.add('race-status-preparing');
+                        statusTitle.textContent = 'Track Unsafe - Danger Mode';
+                        statusSubtitle.textContent = 'Ready to start next race when safe';
+                    }
                     break;
                 case 'finish':
                     raceStatusBar.classList.add('race-status-finished');
@@ -710,23 +383,57 @@
 
         function updateControls(raceState) {
             const hasNextRace = raceState.nextRace && raceState.nextRace.drivers.length > 0;
-            const isRaceActive = ['safe', 'hazard', 'danger', 'finish'].includes(currentMode);
-            const canEndRace = currentMode === 'finish';
+            const hasActiveRace = raceState.currentRace !== null;
+            const isRaceActive = hasActiveRace && ['safe', 'hazard', 'danger', 'finish'].includes(currentMode);
+            const canEndRace = hasActiveRace && currentMode === 'finish';
+            const isNextRaceBeingEdited = raceState.nextRace && raceState.nextRace.isEditing;
             
-            // Start race button
-            startRaceBtn.disabled = !hasNextRace || isRaceActive;
+            // Start race button - ENABLE when:
+            // 1. There is a next race
+            // 2. No active race (currentRace is null)
+            // 3. Race is not being edited
+            const canStartRace = hasNextRace && !hasActiveRace && !isNextRaceBeingEdited;
+            startRaceBtn.disabled = !canStartRace;
             
-            // Flag control buttons
+            // Show alert if race is being edited
+            if (isNextRaceBeingEdited) {
+                const existingAlert = document.querySelector('.edit-warning-alert');
+                if (!existingAlert) {
+                    showAlert('Next race is being edited by receptionist. Please wait to start.', 'alert');
+                }
+            } else {
+                // Remove alert if editing stopped
+                const existingAlert = document.querySelector('.edit-warning-alert');
+                if (existingAlert) {
+                    existingAlert.remove();
+                }
+            }
+            
+            // Flag control buttons - ONLY active when there's an active race
             Object.values(flagButtons).forEach(btn => {
-                btn.disabled = !isRaceActive || currentMode === 'finish';
+                // Disable all flags if no active race
+                if (!hasActiveRace) {
+                    btn.disabled = true;
+                    btn.classList.remove('active');
+                    return;
+                }
+                
+                // During active race:
+                // Disable all flags except Finish when in finish mode
+                if (currentMode === 'finish' && btn.id !== 'flag-finish') {
+                    btn.disabled = true;
+                } else {
+                    btn.disabled = !isRaceActive;
+                }
                 btn.classList.remove('active');
             });
             
-            if (flagButtons[currentMode]) {
+            // Highlight active mode button (only if race is active)
+            if (hasActiveRace && flagButtons[currentMode]) {
                 flagButtons[currentMode].classList.add('active');
             }
             
-            // End race button
+            // End race button - only when race is in finish mode
             endRaceBtn.disabled = !canEndRace;
         }
 
@@ -753,9 +460,10 @@
             }
             
             // Update timer
-            if (raceState.timer && raceState.timer.remainingTime !== undefined) {
+            if (raceState.timer && raceState.timer.remainingTime !== undefined && raceState.currentRace) {
                 updateTimer(raceState.timer.remainingTime);
-            } else if (!['safe', 'hazard', 'danger', 'finish'].includes(currentMode)) {
+            } else {
+                // No timer or no active race - show placeholder
                 timerDisplay.textContent = '--:--';
                 timerDisplay.className = 'timer-display';
             }
@@ -813,14 +521,30 @@
 
         // Race control functions
         function startRace() {
-            if (confirm('Start the race? This will begin the timer and set the race mode to Safe.')) {
+            if (confirm('Start the race? This will begin the timer and set the race mode to Safe (green flag).')) {
                 socket.emit('start-race');
             }
         }
 
         function setRaceMode(mode) {
+            // Don't change if already in this mode
+            if (currentMode === mode) {
+                console.log(`Already in ${mode} mode, ignoring`);
+                return;
+            }
+
+            // Can't change mode if race is already finished (except to finish itself)
             if (currentMode === 'finish' && mode !== 'finish') {
+                console.log('Race already finished, cannot change to other modes');
                 showAlert('Cannot change mode after race is finished', 'error');
+                return;
+            }
+            
+            // If trying to change to non-finish mode but race might be finishing, check first
+            if (mode !== 'finish' && currentRaceState && currentRaceState.mode === 'finish') {
+                console.log('Race is in finish mode on server, ignoring mode change request');
+                currentMode = 'finish';  // Update local state
+                updateControls(currentRaceState);
                 return;
             }
             
@@ -849,16 +573,25 @@
         function showAlert(message, type = 'alert') {
             const alertDiv = document.createElement('div');
             alertDiv.className = `${type}-message`;
+            
+            // Add special class for edit warning
+            const isEditWarning = message.includes('being edited');
+            if (isEditWarning) {
+                alertDiv.classList.add('edit-warning-alert');
+            }
+            
             alertDiv.textContent = message;
             
             alertContainer.appendChild(alertDiv);
             
-            // Remove alert after 5 seconds
-            setTimeout(() => {
-                if (alertDiv.parentNode) {
-                    alertDiv.parentNode.removeChild(alertDiv);
-                }
-            }, 5000);
+            // Remove alert after 5 seconds - EXCEPT for edit warnings (they stay until removed manually)
+            if (!isEditWarning) {
+                setTimeout(() => {
+                    if (alertDiv.parentNode) {
+                        alertDiv.parentNode.removeChild(alertDiv);
+                    }
+                }, 5000);
+            }
         }
 
         // Initialize

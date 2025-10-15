@@ -12,6 +12,7 @@ class Race {
         this.createdAt = new Date();
         this.startedAt = null;
         this.endedAt = null;
+        this.isEditing = false; // Track if race is being edited
         
         // Initialize drivers if provided
         if (raceData.drivers && Array.isArray(raceData.drivers)) {
@@ -111,6 +112,54 @@ class Race {
         return removedDriver;
     }
 
+    // Update a driver's name in the race
+    updateDriver(carNumber, newName) {
+        const driver = this.getDriverByCarNumber(carNumber);
+        
+        if (!newName || typeof newName !== 'string') {
+            throw new Error('Driver name is required and must be a string');
+        }
+
+        if (newName.trim().length === 0) {
+            throw new Error('Driver name cannot be empty');
+        }
+
+        if (newName.length > 30) {
+            throw new Error('Driver name too long (max 30 characters)');
+        }
+
+        // Check for duplicate names (excluding current driver)
+        const normalizedName = newName.trim().toLowerCase();
+        const existingDriver = this.drivers.find(d => 
+            d.carNumber !== carNumber && d.name.toLowerCase() === normalizedName
+        );
+        
+        if (existingDriver) {
+            throw new Error(`Driver name "${newName}" already exists in this race`);
+        }
+
+        const oldName = driver.name;
+        driver.name = newName.trim();
+        console.log(`Updated driver: ${oldName} -> ${driver.name} (Car #${carNumber})`);
+        
+        return driver;
+    }
+
+    // Start editing this race
+    startEditing() {
+        if (this.startedAt) {
+            throw new Error('Cannot edit a race that has already started');
+        }
+        this.isEditing = true;
+        console.log(`Started editing race: ${this.name}`);
+    }
+
+    // Stop editing this race
+    stopEditing() {
+        this.isEditing = false;
+        console.log(`Stopped editing race: ${this.name}`);
+    }
+
     // Get next available car number
     getNextAvailableCarNumber() {
         const usedNumbers = this.drivers.map(d => d.carNumber);
@@ -170,121 +219,6 @@ class Race {
         console.log(`Race ended: ${this.name}`);
     }
 
-    // Get race duration in milliseconds
-    getDuration() {
-        if (!this.startedAt) return 0;
-        
-        const endTime = this.endedAt || new Date();
-        return endTime.getTime() - this.startedAt.getTime();
-    }
-
-    // Get race results sorted by best lap time
-    getResults() {
-        return this.drivers
-            .filter(driver => driver.bestLapTime !== null)
-            .sort((a, b) => a.bestLapTime - b.bestLapTime)
-            .map((driver, index) => ({
-                position: index + 1,
-                driver: driver.toJSON(),
-                bestLapTime: driver.bestLapTime,
-                totalLaps: driver.currentLap,
-                averageLapTime: driver.getAverageLapTime()
-            }));
-    }
-
-    // Get race statistics
-    getStatistics() {
-        const stats = {
-            raceId: this.id,
-            raceName: this.name,
-            driverCount: this.drivers.length,
-            totalLaps: this.getTotalLaps(),
-            fastestLap: this.getFastestLap(),
-            averageLapTime: this.getAverageLapTime(),
-            raceStatus: this.getRaceStatus(),
-            duration: this.getDuration()
-        };
-
-        if (this.startedAt) {
-            stats.startTime = this.startedAt;
-        }
-        
-        if (this.endedAt) {
-            stats.endTime = this.endedAt;
-        }
-
-        return stats;
-    }
-
-    // Get total laps across all drivers
-    getTotalLaps() {
-        return this.drivers.reduce((total, driver) => {
-            return total + driver.currentLap;
-        }, 0);
-    }
-
-    // Get fastest lap across all drivers
-    getFastestLap() {
-        const fastestDriver = this.drivers
-            .filter(driver => driver.bestLapTime !== null)
-            .reduce((fastest, current) => {
-                if (!fastest || current.bestLapTime < fastest.bestLapTime) {
-                    return current;
-                }
-                return fastest;
-            }, null);
-            
-        return fastestDriver ? {
-            time: fastestDriver.bestLapTime,
-            driver: fastestDriver.name,
-            carNumber: fastestDriver.carNumber
-        } : null;
-    }
-
-    // Get average lap time across all drivers
-    getAverageLapTime() {
-        const allLapTimes = this.drivers.reduce((times, driver) => {
-            return times.concat(driver.lapTimes);
-        }, []);
-        
-        if (allLapTimes.length === 0) return null;
-        
-        const total = allLapTimes.reduce((sum, time) => sum + time, 0);
-        return Math.round(total / allLapTimes.length);
-    }
-
-    // Get race status
-    getRaceStatus() {
-        if (this.endedAt) return 'completed';
-        if (this.startedAt) return 'in-progress';
-        return 'preparing';
-    }
-
-    // Validate race readiness
-    validateReadiness() {
-        const errors = [];
-        
-        if (this.drivers.length === 0) {
-            errors.push('No drivers assigned to race');
-        }
-        
-        if (this.drivers.length > config.MAX_CARS) {
-            errors.push(`Too many drivers (max ${config.MAX_CARS})`);
-        }
-        
-        // Check for duplicate car numbers
-        const carNumbers = this.drivers.map(d => d.carNumber);
-        const uniqueCarNumbers = [...new Set(carNumbers)];
-        if (carNumbers.length !== uniqueCarNumbers.length) {
-            errors.push('Duplicate car numbers detected');
-        }
-        
-        return {
-            isReady: errors.length === 0,
-            errors: errors
-        };
-    }
-
     // Export race data as JSON
     toJSON() {
         return {
@@ -294,7 +228,7 @@ class Race {
             createdAt: this.createdAt,
             startedAt: this.startedAt,
             endedAt: this.endedAt,
-            statistics: this.getStatistics()
+            isEditing: this.isEditing
         };
     }
 

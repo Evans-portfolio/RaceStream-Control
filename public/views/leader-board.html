@@ -4,211 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>🏁 Race Leaderboard - Beachside Racetrack</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Arial', sans-serif;
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
-            color: white;
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .header h1 {
-            font-size: 3rem;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-            margin-bottom: 10px;
-        }
-
-        .race-info {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: rgba(255,255,255,0.1);
-            padding: 20px;
-            border-radius: 15px;
-            margin-bottom: 30px;
-            backdrop-filter: blur(10px);
-        }
-
-        .timer {
-            font-size: 2.5rem;
-            font-weight: bold;
-            color: #ffd700;
-        }
-
-        .race-status {
-            font-size: 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .flag-indicator {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            display: inline-block;
-            border: 3px solid white;
-        }
-
-        .flag-safe { background: #4CAF50; }
-        .flag-hazard { background: #FFC107; }
-        .flag-danger { background: #F44336; }
-        .flag-finish { 
-            background: repeating-linear-gradient(
-                45deg,
-                #000,
-                #000 10px,
-                #fff 10px,
-                #fff 20px
-            );
-        }
-        .flag-preparing { background: #9E9E9E; }
-
-        .leaderboard {
-            background: rgba(255,255,255,0.1);
-            border-radius: 15px;
-            overflow: hidden;
-            backdrop-filter: blur(10px);
-        }
-
-        .leaderboard-header {
-            background: rgba(0,0,0,0.3);
-            padding: 20px;
-            display: grid;
-            grid-template-columns: 60px 80px 1fr 150px 150px 100px;
-            gap: 20px;
-            font-weight: bold;
-            font-size: 1.2rem;
-        }
-
-        .driver-row {
-            padding: 15px 20px;
-            display: grid;
-            grid-template-columns: 60px 80px 1fr 150px 150px 100px;
-            gap: 20px;
-            align-items: center;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-            font-size: 1.1rem;
-            transition: background-color 0.3s ease;
-        }
-
-        .driver-row:hover {
-            background: rgba(255,255,255,0.1);
-        }
-
-        .driver-row:nth-child(2) {
-            background: rgba(255, 215, 0, 0.2); /* Gold for 1st place */
-        }
-
-        .driver-row:nth-child(3) {
-            background: rgba(192, 192, 192, 0.2); /* Silver for 2nd place */
-        }
-
-        .driver-row:nth-child(4) {
-            background: rgba(205, 127, 50, 0.2); /* Bronze for 3rd place */
-        }
-
-        .position {
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: #ffd700;
-        }
-
-        .car-number {
-            background: #333;
-            color: white;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            font-size: 1.3rem;
-        }
-
-        .driver-name {
-            font-weight: 600;
-        }
-
-        .lap-time {
-            font-family: 'Courier New', monospace;
-            font-size: 1.2rem;
-        }
-
-        .best-time {
-            color: #4CAF50;
-            font-weight: bold;
-        }
-
-        .current-lap {
-            color: #FFC107;
-        }
-
-        .fullscreen-btn {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            background: rgba(255,255,255,0.2);
-            border: 2px solid white;
-            color: white;
-            padding: 10px 20px;
-            border-radius: 25px;
-            cursor: pointer;
-            font-size: 1rem;
-            transition: all 0.3s ease;
-            backdrop-filter: blur(10px);
-        }
-
-        .fullscreen-btn:hover {
-            background: rgba(255,255,255,0.3);
-            transform: scale(1.05);
-        }
-
-        .no-race {
-            text-align: center;
-            padding: 60px 20px;
-            font-size: 1.5rem;
-            color: #ccc;
-        }
-
-        .connection-status {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background: rgba(0,0,0,0.7);
-            color: white;
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-size: 0.9rem;
-        }
-
-        .connected { color: #4CAF50; }
-        .disconnected { color: #F44336; }
-
-        @media (max-width: 768px) {
-            .header h1 { font-size: 2rem; }
-            .race-info { flex-direction: column; gap: 15px; }
-            .timer { font-size: 2rem; }
-            .leaderboard-header, .driver-row {
-                grid-template-columns: 40px 60px 1fr 120px 100px 80px;
-                gap: 10px;
-                font-size: 1rem;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/display.css">
 </head>
 <body>
     <button class="fullscreen-btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
@@ -234,7 +31,9 @@
             <div>Driver</div>
             <div>Best Time</div>
             <div>Last Lap</div>
+            <div>Avg Time</div>
             <div>Laps</div>
+            <div>Gap</div>
         </div>
         
         <div id="drivers-list">
@@ -338,12 +137,28 @@
                 return a.bestLapTime - b.bestLapTime;
             });
 
+            // Get leader's best time for gap calculation
+            const leaderBestTime = drivers[0]?.bestLapTime || null;
+
             // Generate HTML for each driver
             const driversHTML = drivers.map((driver, index) => {
                 const position = index + 1;
                 const bestTime = driver.bestLapTime ? formatTime(driver.bestLapTime) : '--:--';
                 const lastTime = driver.lastLapTime ? formatTime(driver.lastLapTime) : '--:--';
+                const avgTime = driver.formattedTimes?.averageLap || calculateAvgTime(driver);
                 const currentLap = driver.currentLap || 0;
+                
+                // Calculate gap
+                let gap = 'Leader';
+                let gapClass = 'leader';
+                if (position > 1 && driver.bestLapTime && leaderBestTime) {
+                    const gapMs = driver.bestLapTime - leaderBestTime;
+                    gap = '+' + formatTime(gapMs);
+                    gapClass = 'behind';
+                } else if (!driver.bestLapTime) {
+                    gap = '--';
+                    gapClass = '';
+                }
 
                 return `
                     <div class="driver-row">
@@ -352,12 +167,24 @@
                         <div class="driver-name">${driver.name}</div>
                         <div class="lap-time best-time">${bestTime}</div>
                         <div class="lap-time">${lastTime}</div>
+                        <div class="lap-time avg-time">${avgTime}</div>
                         <div class="current-lap">${currentLap}</div>
+                        <div class="gap ${gapClass}">${gap}</div>
                     </div>
                 `;
             }).join('');
 
             driversList.innerHTML = driversHTML;
+        }
+
+        // Calculate average time if not provided
+        function calculateAvgTime(driver) {
+            if (!driver.lapTimes || driver.lapTimes.length === 0) {
+                return '--:--';
+            }
+            const total = driver.lapTimes.reduce((sum, time) => sum + time, 0);
+            const avg = Math.round(total / driver.lapTimes.length);
+            return formatTime(avg);
         }
 
         // Format time in MM:SS.mmm format

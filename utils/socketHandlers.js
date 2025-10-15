@@ -2,9 +2,30 @@
 
 const config = require('../config/config');
 const { getInstance: getRaceState } = require('../models/RaceState');
+const PersistenceManager = require('./persistence');
 
 let io = null;
 let timerBroadcastInterval = null;
+let onRaceStateChangeCallback = null; // Callback for race state changes
+
+// Helper function to save state after important changes
+function saveState() {
+    const raceState = getRaceState();
+    const state = raceState.serialize();
+    PersistenceManager.save(state);
+}
+
+// Helper function to notify about race state changes
+function notifyRaceStateChange() {
+    if (onRaceStateChangeCallback) {
+        onRaceStateChangeCallback();
+    }
+}
+
+// Set callback for race state changes (used by server for smart auto-save)
+function setRaceStateChangeCallback(callback) {
+    onRaceStateChangeCallback = callback;
+}
 
 // Initialize Socket.IO handlers
 function init(socketIO) {
@@ -17,6 +38,7 @@ function init(socketIO) {
         socket.isAuthenticated = false;
         socket.userRole = null;
         socket.currentRoom = null;
+        socket.editingRaceId = null; // Track which race this socket is editing
 
         // Authentication handlers
         socket.on('authenticate', handleAuthentication);
@@ -33,8 +55,17 @@ function init(socketIO) {
         socket.on('set-race-mode', handleSetRaceMode);
         socket.on('record-lap', handleRecordLap);
         
+        // Edit race events
+        socket.on('start-edit-race', handleStartEditRace);
+        socket.on('update-race-driver', handleUpdateRaceDriver);
+        socket.on('add-race-driver', handleAddRaceDriver);
+        socket.on('remove-race-driver', handleRemoveRaceDriver);
+        socket.on('save-race-edit', handleSaveRaceEdit);
+        socket.on('cancel-race-edit', handleCancelRaceEdit);
+        
         // Data requests
         socket.on('get-race-state', handleGetRaceState);
+        socket.on('get-system-info', handleGetSystemInfo);
         
         // Disconnect handling
         socket.on('disconnect', handleDisconnect);
@@ -156,6 +187,9 @@ function handleCreateRace(data) {
         const raceState = getRaceState();
         const newRace = raceState.createRace(data);
         
+        // Save state after creating race
+        saveState();
+        
         // Broadcast state update to all clients
         broadcastRaceStateUpdate();
         
@@ -179,6 +213,9 @@ function handleDeleteRace(data) {
         
         const raceState = getRaceState();
         raceState.deleteRace(data.raceId);
+        
+        // Save state after deleting race
+        saveState();
         
         broadcastRaceStateUpdate();
         
@@ -206,6 +243,12 @@ function handleStartRace() {
         // Mark race as started
         startedRace.start();
         
+        // Save state after starting race
+        saveState();
+        
+        // Notify about race state change (triggers smart auto-save)
+        notifyRaceStateChange();
+        
         broadcastRaceStateUpdate();
         
         // Broadcast specific race started event
@@ -229,17 +272,58 @@ function handleEndRace() {
         }
         
         const raceState = getRaceState();
-        const endedRace = raceState.endRace();
+        
+        // Verify race is in finish mode
+        if (raceState.mode !== config.RACE_MODES.FINISH) {
+            socket.emit('error', { message: 'Can only end race in finish mode' });
+            return;
+        }
+        
+        // FIRST: Change race mode to DANGER (red flag)
+        // This signals that the track is unsafe and staff can work on it
+        console.log('Changing race mode to DANGER before ending session');
+        const previousMode = raceState.mode;
+        raceState.mode = config.RACE_MODES.DANGER;
+        
+        // Broadcast mode change to all clients
+        io.to('race-flags').emit('mode-changed', { mode: config.RACE_MODES.DANGER });
+        io.to('race-control').emit('mode-changed', { mode: config.RACE_MODES.DANGER });
+        io.to('leader-board').emit('mode-changed', { mode: config.RACE_MODES.DANGER });
+        io.to('lap-line-tracker').emit('mode-changed', { mode: config.RACE_MODES.DANGER });
+        io.to('next-race').emit('mode-changed', { mode: config.RACE_MODES.DANGER });
+        io.to('race-countdown').emit('mode-changed', { mode: config.RACE_MODES.DANGER });
+        
+        console.log(`Race mode changed: ${previousMode} → ${config.RACE_MODES.DANGER}`);
+        
+        // Check if this was an auto-finished race
+        const autoFinished = raceState._autoFinished || false;
+        
+        // THEN: End the race session (this will change mode to ENDED, then PREPARING)
+        const result = raceState.endRace(autoFinished);
+        
+        // Reset auto-finish flag
+        raceState._autoFinished = false;
+        
+        const endedRace = result.race;
         
         // Mark race as ended
         endedRace.end();
         
+        // Save state after ending race
+        saveState();
+        
+        // Notify about race state change (triggers smart auto-save)
+        notifyRaceStateChange();
+        
         broadcastRaceStateUpdate();
         
-        // Broadcast specific race ended event
-        io.emit('race-ended', { race: endedRace.toJSON() });
+        // Broadcast specific race ended event with autoFinished flag
+        io.emit('race-ended', { 
+            race: endedRace.toJSON(), 
+            autoFinished: result.autoFinished 
+        });
         
-        console.log(`Race ended by ${socket.id}: ${endedRace.name}`);
+        console.log(`Race ended by ${socket.id}: ${endedRace.name}${result.autoFinished ? ' (auto-finished)' : ''}`);
         
     } catch (error) {
         console.error('End race error:', error);
@@ -258,6 +342,15 @@ function handleSetRaceMode(data) {
         
         const raceState = getRaceState();
         const result = raceState.setRaceMode(data.mode);
+        
+        // If mode didn't actually change (duplicate request), skip broadcasting
+        if (result.oldMode === result.newMode) {
+            console.log(`Race mode already set to ${result.newMode} by ${socket.id}, ignoring duplicate request`);
+            return;
+        }
+        
+        // Save state after mode change
+        saveState();
         
         broadcastRaceStateUpdate();
         
@@ -289,6 +382,9 @@ function handleRecordLap(data) {
         
         const raceState = getRaceState();
         const lapResult = raceState.recordLap(data.carNumber);
+        
+        // Save state after recording lap (important timing data)
+        saveState();
         
         broadcastRaceStateUpdate();
         
@@ -329,6 +425,23 @@ function handleGetRaceState() {
 function handleDisconnect() {
     const socket = this;
     console.log(`Client disconnected: ${socket.id}`);
+    
+    // Auto-cancel race editing if this socket was editing a race
+    if (socket.editingRaceId) {
+        try {
+            const raceState = getRaceState();
+            const race = raceState.getRaceById(socket.editingRaceId);
+            
+            if (race && race.isEditing) {
+                race.stopEditing();
+                saveState(); // Save state after auto-canceling edit
+                broadcastRaceStateUpdate();
+                console.log(`🔄 Auto-cancelled race edit for "${race.name}" due to disconnect (${socket.id})`);
+            }
+        } catch (error) {
+            console.error('Error auto-canceling race edit on disconnect:', error);
+        }
+    }
     
     if (socket.currentRoom) {
         socket.leave(socket.currentRoom);
@@ -372,6 +485,31 @@ function startTimerBroadcast() {
                     startTime: timer.startTime,
                     durationMs: timer.durationMs
                 });
+                
+                // If mode changed (auto-finish), broadcast mode change event
+                // Only broadcast once by checking _autoFinishBroadcasted flag
+                if (timer.modeChanged && !raceState._autoFinishBroadcasted) {
+                    console.log('Auto-finish detected - broadcasting mode change event');
+                    
+                    // Mark as broadcasted to prevent duplicate broadcasts
+                    raceState._autoFinishBroadcasted = true;
+                    
+                    // Broadcast race state update
+                    broadcastRaceStateUpdate();
+                    
+                    // Broadcast specific mode change event
+                    io.emit('race-mode-changed', { 
+                        mode: timer.newMode, 
+                        oldMode: timer.oldMode,
+                        newMode: timer.newMode,
+                        autoFinish: true
+                    });
+                    
+                    // Notify race control specifically
+                    io.emit('mode-changed', { mode: timer.newMode });
+                    
+                    console.log(`Auto-finish mode change broadcast: ${timer.oldMode} → ${timer.newMode}`);
+                }
             }
         } catch (error) {
             console.error('Timer broadcast error:', error);
@@ -425,6 +563,262 @@ function resetSystem() {
     console.log('System reset performed');
 }
 
+// Edit race handlers
+function handleStartEditRace(data) {
+    const socket = this;
+    
+    try {
+        if (!socket.isAuthenticated || socket.userRole !== 'receptionist') {
+            socket.emit('error', { message: 'Unauthorized' });
+            return;
+        }
+
+        const raceState = getRaceState();
+        const race = raceState.getRaceById(data.raceId);
+        
+        if (!race) {
+            socket.emit('error', { message: 'Race not found' });
+            return;
+        }
+
+        if (race.startedAt) {
+            socket.emit('error', { message: 'Cannot edit a race that has already started' });
+            return;
+        }
+
+        race.startEditing();
+        
+        // Track that this socket is editing this race
+        socket.editingRaceId = race.id;
+        
+        broadcastRaceStateUpdate();
+        
+        socket.emit('edit-race-started', { raceId: race.id, race: race.toJSON() });
+        console.log(`Edit started for race: ${race.name} by ${socket.id}`);
+        
+    } catch (error) {
+        console.error('Start edit race error:', error);
+        socket.emit('error', { message: error.message || 'Failed to start editing race' });
+    }
+}
+
+function handleUpdateRaceDriver(data) {
+    const socket = this;
+    
+    try {
+        if (!socket.isAuthenticated || socket.userRole !== 'receptionist') {
+            socket.emit('error', { message: 'Unauthorized' });
+            return;
+        }
+
+        const raceState = getRaceState();
+        const race = raceState.getRaceById(data.raceId);
+        
+        if (!race) {
+            socket.emit('error', { message: 'Race not found' });
+            return;
+        }
+
+        if (!race.isEditing) {
+            socket.emit('error', { message: 'Race is not in edit mode' });
+            return;
+        }
+
+        race.updateDriver(data.carNumber, data.newName);
+        broadcastRaceStateUpdate();
+        
+        socket.emit('driver-updated', { raceId: race.id, carNumber: data.carNumber, newName: data.newName });
+        console.log(`Driver updated in race ${race.name}: Car #${data.carNumber} -> ${data.newName}`);
+        
+    } catch (error) {
+        console.error('Update driver error:', error);
+        socket.emit('error', { message: error.message || 'Failed to update driver' });
+    }
+}
+
+function handleAddRaceDriver(data) {
+    const socket = this;
+    
+    try {
+        if (!socket.isAuthenticated || socket.userRole !== 'receptionist') {
+            socket.emit('error', { message: 'Unauthorized' });
+            return;
+        }
+
+        const raceState = getRaceState();
+        const race = raceState.getRaceById(data.raceId);
+        
+        if (!race) {
+            socket.emit('error', { message: 'Race not found' });
+            return;
+        }
+
+        if (!race.isEditing) {
+            socket.emit('error', { message: 'Race is not in edit mode' });
+            return;
+        }
+
+        const driver = race.addDriver({ name: data.name, carNumber: data.carNumber });
+        broadcastRaceStateUpdate();
+        
+        socket.emit('driver-added-to-race', { raceId: race.id, driver: driver.toJSON() });
+        console.log(`Driver added to race ${race.name}: ${driver.name} (Car #${driver.carNumber})`);
+        
+    } catch (error) {
+        console.error('Add driver to race error:', error);
+        socket.emit('error', { message: error.message || 'Failed to add driver' });
+    }
+}
+
+function handleRemoveRaceDriver(data) {
+    const socket = this;
+    
+    try {
+        if (!socket.isAuthenticated || socket.userRole !== 'receptionist') {
+            socket.emit('error', { message: 'Unauthorized' });
+            return;
+        }
+
+        const raceState = getRaceState();
+        const race = raceState.getRaceById(data.raceId);
+        
+        if (!race) {
+            socket.emit('error', { message: 'Race not found' });
+            return;
+        }
+
+        if (!race.isEditing) {
+            socket.emit('error', { message: 'Race is not in edit mode' });
+            return;
+        }
+
+        race.removeDriver(data.carNumber);
+        broadcastRaceStateUpdate();
+        
+        socket.emit('driver-removed-from-race', { raceId: race.id, carNumber: data.carNumber });
+        console.log(`Driver removed from race ${race.name}: Car #${data.carNumber}`);
+        
+    } catch (error) {
+        console.error('Remove driver from race error:', error);
+        socket.emit('error', { message: error.message || 'Failed to remove driver' });
+    }
+}
+
+function handleSaveRaceEdit(data) {
+    const socket = this;
+    
+    try {
+        if (!socket.isAuthenticated || socket.userRole !== 'receptionist') {
+            socket.emit('error', { message: 'Unauthorized' });
+            return;
+        }
+
+        const raceState = getRaceState();
+        const race = raceState.getRaceById(data.raceId);
+        
+        if (!race) {
+            socket.emit('error', { message: 'Race not found' });
+            return;
+        }
+
+        if (!race.isEditing) {
+            socket.emit('error', { message: 'Race is not in edit mode' });
+            return;
+        }
+
+        race.stopEditing();
+        
+        // Clear editing tracking
+        socket.editingRaceId = null;
+        
+        // Save state after editing race
+        saveState();
+        
+        broadcastRaceStateUpdate();
+        
+        socket.emit('race-edit-saved', { raceId: race.id, race: race.toJSON() });
+        console.log(`Race edit saved: ${race.name}`);
+        
+    } catch (error) {
+        console.error('Save race edit error:', error);
+        socket.emit('error', { message: error.message || 'Failed to save race edit' });
+    }
+}
+
+function handleCancelRaceEdit(data) {
+    const socket = this;
+    
+    try {
+        if (!socket.isAuthenticated || socket.userRole !== 'receptionist') {
+            socket.emit('error', { message: 'Unauthorized' });
+            return;
+        }
+
+        const raceState = getRaceState();
+        const race = raceState.getRaceById(data.raceId);
+        
+        if (!race) {
+            socket.emit('error', { message: 'Race not found' });
+            return;
+        }
+
+        if (!race.isEditing) {
+            socket.emit('error', { message: 'Race is not in edit mode' });
+            return;
+        }
+
+        race.stopEditing();
+        
+        // Clear editing tracking
+        socket.editingRaceId = null;
+        
+        broadcastRaceStateUpdate();
+        
+        socket.emit('race-edit-cancelled', { raceId: race.id });
+        console.log(`Race edit cancelled: ${race.name}`);
+        
+    } catch (error) {
+        console.error('Cancel race edit error:', error);
+        socket.emit('error', { message: error.message || 'Failed to cancel race edit' });
+    }
+}
+
+// Handle system info request (for main index page)
+function handleGetSystemInfo() {
+    const socket = this;
+    
+    try {
+        const systemInfo = {
+            environment: process.env.NODE_ENV || 'development',
+            raceDurationMs: config.RACE_DURATION_MS,
+            maxCars: config.MAX_CARS,
+            uptime: process.uptime()
+        };
+        
+        socket.emit('system-info-update', systemInfo);
+        
+        // Send updates every second for uptime
+        const intervalId = setInterval(() => {
+            if (!socket.connected) {
+                clearInterval(intervalId);
+                return;
+            }
+            
+            systemInfo.uptime = process.uptime();
+            socket.emit('system-info-update', systemInfo);
+        }, 1000);
+        
+        // Clear interval on disconnect
+        socket.on('disconnect', () => {
+            clearInterval(intervalId);
+        });
+        
+    } catch (error) {
+        console.error('Get system info error:', error);
+        socket.emit('error', { message: 'Failed to get system info' });
+    }
+}
+
 // Cleanup function
 function cleanup() {
     stopTimerBroadcast();
@@ -445,5 +839,6 @@ module.exports = {
     broadcastToPublicDisplays,
     broadcastToEmployeeInterfaces,
     resetSystem,
-    cleanup
+    cleanup,
+    setRaceStateChangeCallback
 };
