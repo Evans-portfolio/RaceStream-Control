@@ -123,7 +123,7 @@
     font-size: 0.95rem;
     font-weight: 600;
     border-left: 4px solid #ff6b6b;
-    display: none; /* Hidden by default */
+    display: none;
     transition: all 0.3s ease;
 }
 
@@ -249,18 +249,18 @@
 
 /* === RACE MANAGEMENT === */
 .race-item {
-    background: rgba(255,255,255,0.95); /* Light theme: solid white background */
-    border: 2px solid rgba(0,0,0,0.15); /* Light theme: visible dark border */
+    background: rgba(255,255,255,0.95);
+    border: 2px solid rgba(0,0,0,0.15);
     border-radius: 10px;
     padding: 20px;
     transition: all 0.3s ease;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05); /* Subtle shadow for depth */
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
 }
 
 .race-item:hover {
-    background: rgba(255,255,255,1); /* Fully white on hover */
-    border-color: rgba(76,175,80,0.6); /* Green border on hover */
-    box-shadow: 0 4px 8px rgba(0,0,0,0.1); /* Stronger shadow on hover */
+    background: rgba(255,255,255,1);
+    border-color: rgba(76,175,80,0.6);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
 }
 
 .race-item.editing {
@@ -289,7 +289,7 @@
 
 .queue-number {
     display: inline-block;
-    background: #4CAF50; /* Flat green background, no gradient */
+    background: #4CAF50; 
     color: white;
     font-weight: 700;
     font-size: 1rem;
@@ -628,7 +628,7 @@ button[onclick*="cancel"]:hover {
     width: 100%;
 }
 
-/* === LAP TRACKER - LARGE BUTTONS FOR TABLET (Test #43) === */
+/* === LAP TRACKER === */
 .car-buttons-container {
     margin-top: 20px;
 }
@@ -648,7 +648,7 @@ button[onclick*="cancel"]:hover {
 
 .lap-button,
 .car-button {
-    min-height: 120px; /* Test #43 requirement */
+    min-height: 120px;
     padding: 20px;
     background: linear-gradient(135deg, #1976d2 0%, #2196F3 100%);
     color: white;
@@ -726,15 +726,15 @@ button[onclick*="cancel"]:hover {
 }
 
 .race-stats span {
-    color: #424242; /* Dark gray text for light theme */
+    color: #424242;
     font-size: 0.95rem;
     font-weight: 500;
 }
 
 .stat-card,
 .info-card {
-    background: rgba(255,255,255,0.95); /* Opaque white */
-    border: 2px solid rgba(0,0,0,0.1); /* Dark border */
+    background: rgba(255,255,255,0.95);
+    border: 2px solid rgba(0,0,0,0.1);
     border-radius: 10px;
     padding: 15px;
     text-align: center;
@@ -744,7 +744,7 @@ button[onclick*="cancel"]:hover {
 .info-label,
 .detail-label {
     font-size: 0.9rem;
-    color: #000000; /* Gray text instead of white */
+    color: #000000;
     margin-bottom: 8px;
     text-transform: uppercase;
     letter-spacing: 1px;
@@ -863,7 +863,7 @@ button[onclick*="cancel"]:hover {
 .no-drivers {
     text-align: center;
     padding: 40px 20px;
-    color: #9e9e9e; /* Gray text instead of white */
+    color: #9e9e9e;
     font-size: 1.1rem;
 }
 
@@ -965,7 +965,7 @@ button[onclick*="cancel"]:hover {
 
 /* === RESPONSIVE DESIGN === */
 
-/* Mobile (Test #42 - Race Control mobile-friendly) */
+/* Mobile */
 @media (max-width: 768px) {
     .header h1 {
         font-size: 2rem;
@@ -983,7 +983,7 @@ button[onclick*="cancel"]:hover {
     
     .mode-btn,
     .flag-btn {
-        min-height: 100px; /* Large enough for mobile (Test #42) */
+        min-height: 100px;
         font-size: 1.2rem;
     }
     
@@ -998,7 +998,7 @@ button[onclick*="cancel"]:hover {
     }
 }
 
-/* Tablet landscape (Test #43 - Lap Tracker) */
+/* Tablet landscape */
 @media (min-width: 769px) and (max-width: 1024px) and (orientation: landscape) {
     .lap-buttons-grid,
     .car-buttons-grid {
@@ -1007,7 +1007,7 @@ button[onclick*="cancel"]:hover {
     
     .lap-button,
     .car-button {
-        min-height: 120px; /* Test #43 requirement */
+        min-height: 120px;
     }
 }
 
