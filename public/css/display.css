@@ -312,21 +312,6 @@ body {
     text-align: center;
 }
 
-.position-1 {
-    color: #FFD700;
-    text-shadow: 0 0 20px rgba(255,215,0,0.5);
-}
-
-.position-2 {
-    color: #C0C0C0;
-    text-shadow: 0 0 20px rgba(192,192,192,0.5);
-}
-
-.position-3 {
-    color: #CD7F32;
-    text-shadow: 0 0 20px rgba(205,127,50,0.5);
-}
-
 .car-number {
     display: flex;
     align-items: center;

@@ -17,56 +17,33 @@
 
 /* === ROOT VARIABLES (Racing Theme - Light Mode) === */
 :root {
-    /* Racing Colors */
-    --racing-green: #2e7d32;
+    /* Racing Colors (используемые) */
     --racing-green-light: #4CAF50;
-    --racing-green-dark: #1b5e20;
-    --racing-red: #d32f2f;
-    --racing-yellow: #f57c00;
-    --racing-blue: #1976d2;
     --racing-orange: #FF6B35;
-    --racing-purple: #7b2cbf;
     
-    /* Flag Colors */
+    /* Flag Colors (используемые) */
     --flag-safe: #4CAF50;
     --flag-hazard: #FFC107;
     --flag-danger: #f44336;
     --flag-finish: linear-gradient(45deg, #000 25%, #fff 25%, #fff 50%, #000 50%, #000 75%, #fff 75%, #fff);
     
-    /* Light Theme Colors */
-    --bg-primary: #ffffff;
-    --bg-secondary: #f5f7fa;
-    --bg-tertiary: #e8eef5;
+    /* Light Theme Colors (используемые) */
     --text-primary: #1a1a1a;
-    --text-secondary: #424242;
-    --text-muted: #757575;
     --border-color: #d0d7de;
     --border-light: #e8eef5;
     
-    /* Neutrals */
+    /* Neutrals (используемые) */
     --white: #ffffff;
-    --black: #000000;
-    --gray-50: #fafafa;
-    --gray-100: #f5f5f5;
     --gray-200: #e0e0e0;
-    --gray-300: #bdbdbd;
-    --gray-400: #9e9e9e;
-    --gray-500: #757575;
-    --gray-600: #616161;
-    --gray-700: #424242;
-    --gray-800: #303030;
-    --gray-900: #212121;
     
-    /* Shadows for light theme */
+    /* Shadows (используемые) */
     --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
     --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
     --shadow-lg: 0 10px 15px rgba(0,0,0,0.12);
-    --shadow-xl: 0 20px 25px rgba(0,0,0,0.15);
     
-    /* Transitions */
+    /* Transitions (используемые) */
     --transition-fast: 0.15s ease;
     --transition-normal: 0.3s ease;
-    --transition-slow: 0.5s ease;
 }
 
 /* === BASE STYLES === */
@@ -160,40 +137,6 @@ p {
     transform: none;
 }
 
-.btn-primary {
-    background: linear-gradient(135deg, var(--racing-green) 0%, var(--racing-green-light) 100%);
-    color: var(--white);
-}
-
-.btn-primary:hover {
-    background: linear-gradient(135deg, var(--racing-green-light) 0%, #66bb6a 100%);
-}
-
-.btn-secondary {
-    background: linear-gradient(135deg, var(--racing-blue) 0%, #2196F3 100%);
-    color: var(--white);
-}
-
-.btn-danger {
-    background: linear-gradient(135deg, var(--racing-red) 0%, #e53935 100%);
-    color: var(--white);
-}
-
-.btn-warning {
-    background: linear-gradient(135deg, var(--racing-yellow) 0%, #FFD54F 100%);
-    color: var(--gray-900);
-}
-
-.btn-lg {
-    padding: 16px 32px;
-    font-size: 1.2rem;
-}
-
-.btn-sm {
-    padding: 8px 16px;
-    font-size: 0.9rem;
-}
-
 /* === FORMS === */
 input[type="text"],
 input[type="number"],
@@ -227,10 +170,6 @@ label {
     color: var(--gray-200);
 }
 
-.form-group {
-    margin-bottom: 20px;
-}
-
 /* === CARDS === */
 .card {
     background: var(--white);
@@ -246,22 +185,6 @@ label {
     transform: translateY(-2px);
 }
 
-.card-header {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    padding-bottom: 12px;
-    margin-bottom: 16px;
-}
-
-.card-body {
-    padding: 12px 0;
-}
-
-.card-footer {
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    padding-top: 12px;
-    margin-top: 16px;
-}
-
 /* === ALERTS === */
 .alert {
     padding: 16px 20px;
@@ -269,30 +192,6 @@ label {
     margin-bottom: 20px;
     font-weight: 500;
     box-shadow: var(--shadow-md);
-}
-
-.alert-success {
-    background: rgba(76, 175, 80, 0.2);
-    border-left: 4px solid var(--racing-green-light);
-    color: #a5d6a7;
-}
-
-.alert-danger {
-    background: rgba(211, 47, 47, 0.2);
-    border-left: 4px solid var(--racing-red);
-    color: #ef9a9a;
-}
-
-.alert-warning {
-    background: rgba(255, 193, 7, 0.2);
-    border-left: 4px solid var(--racing-yellow);
-    color: var(--racing-yellow);
-}
-
-.alert-info {
-    background: rgba(25, 118, 210, 0.2);
-    border-left: 4px solid var(--racing-blue);
-    color: #90caf9;
 }
 
 /* === LOADING SPINNER === */
@@ -358,41 +257,6 @@ label {
     background: var(--flag-finish);
     background-size: 20px 20px;
 }
-
-/* === UTILITY CLASSES === */
-.text-center { text-align: center; }
-.text-left { text-align: left; }
-.text-right { text-align: right; }
-
-.d-none { display: none; }
-.d-block { display: block; }
-.d-inline { display: inline; }
-.d-inline-block { display: inline-block; }
-.d-flex { display: flex; }
-
-.flex-row { flex-direction: row; }
-.flex-column { flex-direction: column; }
-.justify-center { justify-content: center; }
-.justify-between { justify-content: space-between; }
-.align-center { align-items: center; }
-
-.mt-1 { margin-top: 0.25rem; }
-.mt-2 { margin-top: 0.5rem; }
-.mt-3 { margin-top: 1rem; }
-.mt-4 { margin-top: 1.5rem; }
-.mt-5 { margin-top: 2rem; }
-
-.mb-1 { margin-bottom: 0.25rem; }
-.mb-2 { margin-bottom: 0.5rem; }
-.mb-3 { margin-bottom: 1rem; }
-.mb-4 { margin-bottom: 1.5rem; }
-.mb-5 { margin-bottom: 2rem; }
-
-.p-1 { padding: 0.25rem; }
-.p-2 { padding: 0.5rem; }
-.p-3 { padding: 1rem; }
-.p-4 { padding: 1.5rem; }
-.p-5 { padding: 2rem; }
 
 /* === RESPONSIVE HELPERS === */
 @media (max-width: 768px) {
