@@ -15,33 +15,33 @@
     box-sizing: inherit;
 }
 
-/* === ROOT VARIABLES (Racing Theme - Light Mode) === */
+/* === ROOT VARIABLES === */
 :root {
-    /* Racing Colors (используемые) */
+    /* Racing Colors */
     --racing-green-light: #4CAF50;
     --racing-orange: #FF6B35;
     
-    /* Flag Colors (используемые) */
+    /* Flag Colors */
     --flag-safe: #4CAF50;
     --flag-hazard: #FFC107;
     --flag-danger: #f44336;
     --flag-finish: linear-gradient(45deg, #000 25%, #fff 25%, #fff 50%, #000 50%, #000 75%, #fff 75%, #fff);
     
-    /* Light Theme Colors (используемые) */
+    /* Light Theme Colors */
     --text-primary: #1a1a1a;
     --border-color: #d0d7de;
     --border-light: #e8eef5;
     
-    /* Neutrals (используемые) */
+    /* Neutrals */
     --white: #ffffff;
     --gray-200: #e0e0e0;
     
-    /* Shadows (используемые) */
+    /* Shadows */
     --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
     --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
     --shadow-lg: 0 10px 15px rgba(0,0,0,0.12);
     
-    /* Transitions (используемые) */
+    /* Transitions */
     --transition-fast: 0.15s ease;
     --transition-normal: 0.3s ease;
 }
