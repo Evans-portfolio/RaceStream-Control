@@ -5,6 +5,6 @@
   "mode": "danger",
   "timer": null,
   "raceStartTime": null,
-  "raceDurationMs": 60000,
+  "raceDurationMs": 600000,
   "_autoFinishOldMode": null
 }

@@ -300,19 +300,19 @@ SAFETY_KEY=your_safety_key
 
 ### Public Displays (No Password Required)
 
-1. **Leader Board** - `http://localhost:3000/leader-board`
+1. **Leader Board** - `http://localhost:8000/leader-board`
    - Shows real-time lap times and race standings
    - Displays race timer and flag status
 
-2. **Next Race** - `http://localhost:3000/next-race`
+2. **Next Race** - `http://localhost:8000/next-race`
    - Shows upcoming race participants and car assignments
    - Instructions for drivers
 
-3. **Race Countdown** - `http://localhost:3000/race-countdown`
+3. **Race Countdown** - `http://localhost:8000/race-countdown`
    - Displays race timer
    - Current race information
 
-4. **Race Flags** - `http://localhost:3000/race-flags`
+4. **Race Flags** - `http://localhost:8000/race-flags`
    - Full-screen flag display
    - Changes color based on race mode
 
@@ -424,7 +424,7 @@ beachside-racetrack/
 
 2. **Can't access interfaces**
    - Make sure server is running (`npm start` or `npm run dev`)
-   - Check that you're using the correct port (default 3000)
+   - Check that you're using the correct port (default 8000)
    - Verify firewall isn't blocking the port
 
 3. **Authentication not working**
