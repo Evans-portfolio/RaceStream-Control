@@ -70,7 +70,7 @@ OBSERVER_KEY=your_observer_key
 SAFETY_KEY=your_safety_key
 
 # Server Configuration
-PORT=3000
+PORT=8000
 
 # IMPORTANT: Do NOT set NODE_ENV here!
 # Let package.json scripts control the environment
@@ -264,7 +264,7 @@ The system uses environment variables for security. Create a `.env` file in the 
 RECEPTIONIST_KEY=your_secure_receptionist_key
 OBSERVER_KEY=your_secure_observer_key  
 SAFETY_KEY=your_secure_safety_key
-PORT=3000
+PORT=8000
 ```
 
 **Default Demo Keys** (for development):
