@@ -280,7 +280,7 @@ function handleEndRace() {
         }
         
         // FIRST: Change race mode to DANGER (red flag)
-        // This signals that the track is unsafe and staff can work on it
+        // This signals that the track is safe and staff can work on it
         console.log('Changing race mode to DANGER before ending session');
         const previousMode = raceState.mode;
         raceState.mode = config.RACE_MODES.DANGER;
@@ -457,9 +457,6 @@ function broadcastRaceStateUpdate() {
         // Broadcast to all clients
         io.emit('race-state-update', stateData);
         
-        // You could also broadcast to specific rooms if needed
-        // io.to(config.SOCKET_ROOMS.PUBLIC_DISPLAYS).emit('race-state-update', stateData);
-        
     } catch (error) {
         console.error('Broadcast state update error:', error);
     }
@@ -551,16 +548,6 @@ function broadcastToEmployeeInterfaces(event, data) {
     employeeRooms.forEach(room => {
         io.to(room).emit(event, data);
     });
-}
-
-// Emergency system reset (for development)
-function resetSystem() {
-    const raceState = getRaceState();
-    raceState.reset();
-    
-    broadcastRaceStateUpdate();
-    
-    console.log('System reset performed');
 }
 
 // Edit race handlers
@@ -838,7 +825,6 @@ module.exports = {
     broadcastRaceStateUpdate,
     broadcastToPublicDisplays,
     broadcastToEmployeeInterfaces,
-    resetSystem,
     cleanup,
     setRaceStateChangeCallback
 };

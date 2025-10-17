@@ -30,7 +30,7 @@ const config = {
     RACE_FLAGS: 'race-flags'
   },
   
-  // Race modes (only 4 modes from tests 15-18)
+  // Race modes
   RACE_MODES: {
     SAFE: 'safe',           // Green flag - normal racing
     HAZARD: 'hazard',       // Yellow flag - caution
@@ -38,7 +38,7 @@ const config = {
     FINISH: 'finish'        // Chequered flag - race over
   },
   
-  // Flag display colors (tests 15-18)
+  // Flag display colors
   FLAG_COLORS: {
     safe: '#4CAF50',      // Green
     hazard: '#FFC107',    // Yellow  

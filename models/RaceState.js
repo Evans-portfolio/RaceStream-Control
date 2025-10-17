@@ -310,18 +310,6 @@ class RaceState {
         }
     }
 
-    // Reset system (for development/testing)
-    reset() {
-        this.stopTimer();
-        this.currentRace = null;
-        this.nextRace = null;
-        this.upcomingRaces = [];
-        this.mode = config.RACE_MODES.PREPARING;
-        this.timer = null;
-        this.raceHistory = [];
-        console.log('Race state reset');
-    }
-
     // Cleanup method
     cleanup() {
         this.stopTimer();
@@ -415,6 +403,5 @@ module.exports = {
             raceStateInstance = new RaceState();
         }
         return raceStateInstance;
-    },
-    RaceState // Export class for testing
+    }
 };

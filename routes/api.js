@@ -65,28 +65,6 @@ router.get('/statistics', (req, res) => {
     }
 });
 
-// Authentication test endpoints (for debugging)
-router.get('/auth/test-receptionist', auth.requireReceptionist, (req, res) => {
-    res.json({
-        message: 'Receptionist authentication successful',
-        user: req.user
-    });
-});
-
-router.get('/auth/test-safety', auth.requireSafetyOfficial, (req, res) => {
-    res.json({
-        message: 'Safety official authentication successful',
-        user: req.user
-    });
-});
-
-router.get('/auth/test-observer', auth.requireObserver, (req, res) => {
-    res.json({
-        message: 'Observer authentication successful',
-        user: req.user
-    });
-});
-
 // === RECEPTIONIST ENDPOINTS ===
 
 // Create a new race (Receptionist only)
@@ -328,58 +306,6 @@ router.get('/laps/current', auth.requireObserver, (req, res) => {
         });
     }
 });
-
-// === DEVELOPMENT/ADMIN ENDPOINTS ===
-
-// Reset system (Development only)
-if (process.env.NODE_ENV === 'development') {
-    router.post('/admin/reset', (req, res) => {
-        try {
-            const raceState = getRaceState();
-            raceState.reset();
-            
-            res.json({
-                message: 'System reset successfully'
-            });
-        } catch (error) {
-            console.error('System reset error:', error);
-            res.status(500).json({
-                error: 'Internal Server Error',
-                message: 'Failed to reset system'
-            });
-        }
-    });
-    
-    // Generate test race data
-    router.post('/admin/generate-test-data', (req, res) => {
-        try {
-            const raceState = getRaceState();
-            
-            // Create a test race with sample drivers
-            const testRace = raceState.createRace({
-                name: `Test Race ${Date.now()}`,
-                drivers: [
-                    { name: 'Alice Johnson', carNumber: 1 },
-                    { name: 'Bob Smith', carNumber: 2 },
-                    { name: 'Charlie Brown', carNumber: 3 },
-                    { name: 'Diana Ross', carNumber: 4 },
-                    { name: 'Eddie Murphy', carNumber: 5 }
-                ]
-            });
-            
-            res.json({
-                message: 'Test data generated successfully',
-                race: testRace.toJSON()
-            });
-        } catch (error) {
-            console.error('Generate test data error:', error);
-            res.status(500).json({
-                error: 'Internal Server Error',
-                message: 'Failed to generate test data'
-            });
-        }
-    });
-}
 
 // === ERROR HANDLING ===
 
