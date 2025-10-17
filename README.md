@@ -13,7 +13,7 @@ A real-time racetrack management system built with Node.js and Socket.IO for man
 1. **Clone or download the project files**
 2. **Navigate to the project directory**
    ```bash
-   cd beachside-racetrack
+   cd racetrack
    ```
 
 3. **Install dependencies**
@@ -23,11 +23,10 @@ A real-time racetrack management system built with Node.js and Socket.IO for man
 
 4. **Set up environment variables**
    ```bash
-   # Create .env file
-   cp .env.example .env
+   # Create .env file in project root
+   nano .env
    
-   # Edit .env with your preferred access keys
-   # For development, you can use the demo keys provided
+   # Add the required variables (see Access Keys section below)
    ```
 
 5. **Start the server**
@@ -40,7 +39,7 @@ A real-time racetrack management system built with Node.js and Socket.IO for man
    ```
 
 6. **Access the system**
-   - Open your browser and go to `http://localhost:3000`
+   - Open your browser and go to `http://localhost:8000`
    - You'll see a list of all available interfaces
 
 ---
@@ -86,8 +85,7 @@ Your `package.json` should have these scripts:
 ```json
 "scripts": {
     "start": "NODE_ENV=production node server.js",
-    "dev": "NODE_ENV=development nodemon server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "NODE_ENV=development nodemon server.js"
 }
 ```
 
@@ -259,12 +257,14 @@ echo "Setup complete! Try: npm run dev"
 
 ## 🔐 Access Keys
 
-The system uses environment variables for security. Set these in your `.env` file:
+The system uses environment variables for security. Create a `.env` file in the project root with these variables:
 
 ```bash
-RECEPTIONIST_KEY=your_receptionist_key
-OBSERVER_KEY=your_observer_key  
-SAFETY_KEY=your_safety_key
+# .env file
+RECEPTIONIST_KEY=your_secure_receptionist_key
+OBSERVER_KEY=your_secure_observer_key  
+SAFETY_KEY=your_secure_safety_key
+PORT=3000
 ```
 
 **Default Demo Keys** (for development):
@@ -272,7 +272,10 @@ SAFETY_KEY=your_safety_key
 - Observer: `demo_observer_456`
 - Safety Official: `demo_safety_789`
 
-**⚠️ Security Warning:** Change these keys before deploying to production!
+**⚠️ Security Warning:** 
+- Use strong, unique keys for each role
+- Never commit `.env` file to version control
+- Change default keys
 
 ---
 
@@ -280,17 +283,17 @@ SAFETY_KEY=your_safety_key
 
 ### Employee Interfaces (Password Protected)
 
-1. **Front Desk** - `http://localhost:3000/front-desk`
+1. **Front Desk** - `http://localhost:8000/front-desk`
    - **User**: Receptionist
    - **Password**: Value of `RECEPTIONIST_KEY`
    - **Functions**: Create races, add/remove drivers
 
-2. **Race Control** - `http://localhost:3000/race-control`
+2. **Race Control** - `http://localhost:8000/race-control`
    - **User**: Safety Official  
    - **Password**: Value of `SAFETY_KEY`
    - **Functions**: Start races, control flags, end races
 
-3. **Lap-line Tracker** - `http://localhost:3000/lap-line-tracker`
+3. **Lap-line Tracker** - `http://localhost:8000/lap-line-tracker`
    - **User**: Lap-line Observer
    - **Password**: Value of `OBSERVER_KEY`
    - **Functions**: Record lap times by pressing car number buttons
@@ -369,7 +372,7 @@ During the race, you can change modes:
 - **Backend**: Node.js with Express web server
 - **Real-time**: Socket.IO for live updates
 - **Frontend**: HTML, CSS, JavaScript (no frameworks)
-- **Data**: In-memory storage (resets on server restart)
+- **Data**: Persistent storage in `race-state.json` with auto-save
 
 ### Race Logic
 - Races last 10 minutes (production) or 1 minute (development)
@@ -388,17 +391,23 @@ During the race, you can change modes:
 
 ### Project Structure
 ```
-beachside-racetrack/
-├── server.js              # Main server file
-├── config/config.js       # Configuration settings
-├── models/               # Data models
-├── routes/api.js         # REST API endpoints
-├── middleware/auth.js    # Authentication
-├── utils/               # Utilities and Socket.IO handlers
-└── public/              # Frontend files
-    ├── views/           # HTML pages
-    ├── css/            # Stylesheets  
-    └── js/             # JavaScript files
+racetrack/
+├── .env                   # Environment variables
+├── race-state.json        # Persistent race data (auto-saved)
+├── config/
+│   └── config.js          # System configuration
+├── models/                # Data models (Driver, RaceSession, etc.)
+├── routes/
+│   └── api.js             # REST API endpoints
+├── middleware/
+│   ├── auth.js            # Authentication
+│   └── errorHandler.js    # Error handling
+├── utils/                 # Utilities and Socket.IO handlers
+└── public/                # Frontend files
+    ├── index.html         # Main page with interface links
+    ├── interfaces/        # Employee and public HTML pages
+    ├── css/               # Stylesheets  
+    └── js/                # JavaScript files
 ```
 
 ### Adding New Features
