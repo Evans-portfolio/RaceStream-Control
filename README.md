@@ -57,7 +57,6 @@ This system has two operating modes that affect race duration and system behavio
 | **Command** | `npm run dev` | `npm start` |
 | **Use Case** | Testing/Development | Live racing events |
 | **Error Messages** | Detailed (with stack traces) | Minimal (for security) |
-| **Admin Endpoints** | Available | Disabled |
 
 ### Setting Up Your Environment
 
@@ -134,7 +133,6 @@ npm run dev
 **Features:**
 - ✅ Fast 1-minute races for quick testing
 - ✅ Detailed error messages with stack traces
-- ✅ Admin endpoints enabled (`/api/admin/reset`)
 - ✅ Auto-restart on file changes (nodemon)
 
 #### Production Mode (10-minute races)
@@ -154,7 +152,6 @@ npm start
 **Features:**
 - ✅ Full 10-minute races
 - ✅ Minimal error messages (security)
-- ✅ Admin endpoints disabled
 - ✅ Optimized for real-world use
 
 ### Troubleshooting Environment Issues
@@ -447,6 +444,109 @@ beachside-racetrack/
 - Check browser console for JavaScript errors
 - Monitor server console for Socket.IO connection logs
 - Use multiple browser tabs to test different interfaces simultaneously
+
+---
+
+## � Data Persistence
+
+### Overview
+
+The system automatically saves and restores all race data, ensuring continuity even after server restarts.
+
+### What Gets Persisted
+
+The following data is automatically saved to `race-state.json`:
+
+- **All upcoming races** with drivers and car assignments
+- **Current active race** (if running)
+- **Race timer state** (race start timestamp and duration)
+- **Race mode** (Safe, Hazard, Danger, Finish, etc.)
+- **All lap times** and driver statistics
+- **Last completed race results** (for leaderboard display)
+
+### How Persistence Works
+
+#### Auto-Save
+
+The system uses two strategies to ensure data is never lost:
+
+1. **Periodic Auto-Save**: State is saved every 5 seconds
+2. **Event-Based Save**: State is immediately saved after critical operations:
+   - Creating or deleting a race
+   - Starting or ending a race
+   - Changing race mode
+   - Recording lap times
+   - Editing race details
+
+#### State Recovery on Restart
+
+When the server restarts, it:
+
+1. **Loads the saved state** from `race-state.json`
+2. **Reconstructs all races** and driver data
+3. **Restores the race timer** with real-time alignment
+4. **Resumes countdown** from where it left off
+
+**Example:** If the server went down with 8 minutes 26 seconds remaining, and was offline for 2 minutes, it will resume with 6 minutes 26 seconds remaining.
+
+#### Timer Behavior During Downtime
+
+The system maintains **real-time alignment** for race timers:
+
+- Timer is based on **absolute start timestamp**, not elapsed time
+- If server is offline during a race, the timer continues counting in "real time"
+- When the server restarts:
+  - If the race should have finished during downtime → Automatically set to FINISH mode
+  - If the race is still active → Resume with correct remaining time
+  - Timer broadcast resumes normally
+
+### Manual Backup
+
+While auto-save handles most scenarios, you can manually backup the state:
+
+```bash
+# Backup the current state
+cp race-state.json race-state-backup-$(date +%Y%m%d-%H%M%S).json
+
+# Restore from a backup
+cp race-state-backup-20250108-143022.json race-state.json
+# Then restart the server
+```
+
+### Clearing Persisted Data
+
+To start fresh (useful for testing):
+
+```bash
+# Stop the server (Ctrl+C)
+# Delete the state file
+rm race-state.json
+# Restart the server
+npm start
+```
+
+### Persistence File Location
+
+- **File**: `race-state.json` (in project root)
+- **Format**: JSON
+- **Size**: Typically < 10KB
+- **Git**: Automatically ignored (in `.gitignore`)
+
+### Technical Details
+
+The persistence system:
+- Uses Node.js `fs` module for synchronous file I/O
+- Handles errors gracefully (continues running if save fails)
+- Validates data integrity on load
+- Rebuilds object references after deserialization
+- Maintains real-time timer accuracy using timestamps
+
+### Best Practices
+
+1. **Don't edit `race-state.json` manually** while server is running
+2. **Monitor disk space** in production (though file is tiny)
+3. **Backup before major updates** to the server
+4. **Test recovery** by restarting server during a race
 
 ---
 
