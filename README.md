@@ -153,7 +153,7 @@ Edit `config/config.js` to customize:
 
 ```javascript
 module.exports = {
-  MAX_CARS: 10,                    // Maximum cars per race
+  MAX_CARS: 8,                    // Maximum cars per race
   RACE_DURATION_MS: 600000,        // Race duration (10 minutes)
   CAR_NUMBERS: [1,2,3,4,5,6,7,8,9,10], // Available car numbers
   RACE_MODES: ['preparing', 'safe', 'hazard', 'danger', 'finish', 'ended']
