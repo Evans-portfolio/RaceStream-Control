@@ -1,474 +1,363 @@
-# 🏁 Beachside Racetrack System
+# 🏁 Beachside Racetrack Management System
 
-A real-time racetrack management system built with Node.js and Socket.IO for managing races, timing laps, and displaying information to spectators at Beachside Racetrack.
+A real-time race management and display system built with Node.js, Express, and Socket.IO. This system provides comprehensive race management with multiple interfaces for staff and real-time public displays.
 
----
+## 🎯 Features
 
-## 🚀 How to Launch the Project
+### Employee Interfaces (Password Protected)
+- **Front Desk** 🖥️ - Race creation and driver registration (Receptionist)
+- **Race Control** 🚦 - Race mode management and flag control (Safety Official)
+- **Lap-line Tracker** ⏱️ - Real-time lap counting and tracking (Observer)
 
-### Prerequisites
-- **Node.js** (version 16 or higher)
+### Public Displays
+- **Leader Board** 🏆 - Live race rankings and driver standings
+- **Next Race** 📋 - Upcoming race information and driver assignments
+- **Race Countdown** ⏰ - Live race timer and status display
+- **Race Flags** 🚩 - Current flag status and race mode
+
+### Core Capabilities
+- ✅ Real-time race state synchronization across all interfaces
+- ✅ Multi-role authentication system with role-specific access
+- ✅ Persistent state management with auto-recovery
+- ✅ Smart auto-save (1s during races, event-based otherwise)
+- ✅ Live WebSocket communication for instant updates
+- ✅ Configurable race modes (Safe, Hazard, Danger, Finish)
+- ✅ Development and production environment support
+
+## 📋 Prerequisites
+
+- **Node.js** >= 16.0.0
 - **npm** (comes with Node.js)
 
-### Installation Steps
+## 🚀 Installation
 
-1. **Navigate to the project directory**
-   ```bash
-   cd racetrack
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Set up environment variables**
-   
-   Create a `.env` file in the project root:
-   ```bash
-   # Create .env file
-   cp .env.example .env
-   
-   # Edit .env with your preferred access keys
-   # For development, you can use the demo keys provided
-   ```
-
-5. **Start the server**
-   ```bash
-   # For production mode (10-minute races)
-   npm start
-   
-   # For development mode (1-minute races)
-   npm run dev
-   ```
-
-6. **Access the system**
-   - Open your browser and go to `http://localhost:3000`
-   - You'll see a list of all available interfaces
-
----
-
-## ⚙️ Environment Configuration
-
-### Understanding Development vs Production Mode
-
-This system has two operating modes that affect race duration and system behavior:
-
-| Feature | Development Mode | Production Mode |
-|---------|-----------------|-----------------|
-| **Race Duration** | 1 minute (testing) | 10 minutes (real races) |
-| **Command** | `npm run dev` | `npm start` |
-| **Use Case** | Testing/Development | Live racing events |
-| **Error Messages** | Detailed (with stack traces) | Minimal (for security) |
-| **Admin Endpoints** | Available | Disabled |
-
-### Setting Up Your Environment
-
-#### 1. Configure `.env` File
-
-Create a `.env` file in the project root with these variables:
+### 1. Clone or Download the Project
 
 ```bash
-# Access Keys (Change these for security!)
-RECEPTIONIST_KEY=your_receptionist_key
-OBSERVER_KEY=your_observer_key
-SAFETY_KEY=your_safety_key
+git clone <your-repository-url>
+cd beachside-racetrack
+```
 
+### 2. Install Dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure Environment Variables
+
+Create a `.env` file in the root directory:
+
+```env
 # Server Configuration
-PORT=3000
+PORT=8000
+NODE_ENV=development
 
-# IMPORTANT: Do NOT set NODE_ENV here!
-# Let package.json scripts control the environment
+# Authentication Keys (CHANGE THESE IN PRODUCTION!)
+RECEPTIONIST_KEY=your_receptionist_password_here
+OBSERVER_KEY=your_observer_password_here
+SAFETY_KEY=your_safety_password_here
+
+# Race Configuration (Optional)
+RACE_DURATION_MS=600000
+MAX_CARS=10
 ```
 
-**⚠️ Important:** Do NOT include `NODE_ENV` in your `.env` file. The npm scripts will set this automatically.
+**⚠️ Security Note:** Always change default passwords in production!
 
-#### 2. Verify `package.json` Scripts
+### 4. Start the Server
 
-Your `package.json` should have these scripts:
-
-```json
-"scripts": {
-    "start": "NODE_ENV=production node server.js",
-    "dev": "NODE_ENV=development nodemon server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
-}
-```
-
-If they're missing the `NODE_ENV=` part, update them:
-
+**Development Mode** (with auto-restart):
 ```bash
-nano package.json
+npm run dev
 ```
 
-Add `NODE_ENV=production` to the start script and `NODE_ENV=development` to the dev script.
+**Production Mode**:
+```bash
+npm start
+```
 
-#### 3. Verify `config.js`
+## 🌐 Accessing the System
 
-Your `config/config.js` should have conditional race duration:
+Once the server is running, open your browser and navigate to:
+
+```
+http://localhost:8000
+```
+
+This will show the main index page with links to all interfaces.
+
+### Direct Interface URLs
+
+- **Main Index**: `http://localhost:8000/`
+- **Front Desk**: `http://localhost:8000/front-desk`
+- **Race Control**: `http://localhost:8000/race-control`
+- **Lap-line Tracker**: `http://localhost:8000/lap-line-tracker`
+- **Leader Board**: `http://localhost:8000/leader-board`
+- **Next Race**: `http://localhost:8000/next-race`
+- **Race Countdown**: `http://localhost:8000/race-countdown`
+- **Race Flags**: `http://localhost:8000/race-flags`
+
+## 📁 Project Structure
+
+```
+beachside-racetrack/
+│
+├── server.js                 # Main server entry point
+├── package.json              # Project dependencies
+├── .env                      # Environment variables (create this)
+│
+├── config/
+│   └── config.js            # System configuration
+│
+├── models/
+│   ├── RaceState.js         # Central race state management
+│   ├── Race.js              # Race model
+│   └── Driver.js            # Driver model
+│
+├── routes/
+│   └── api.js               # REST API endpoints
+│
+├── middleware/
+│   └── auth.js              # Authentication middleware
+│
+├── utils/
+│   ├── socketHandlers.js    # WebSocket event handlers
+│   └── persistence.js       # State persistence manager
+│
+└── public/
+    ├── views/               # HTML interface files
+    │   ├── index.html
+    │   ├── front-desk.html
+    │   ├── race-control.html
+    │   ├── lap-line-tracker.html
+    │   ├── leader-board.html
+    │   ├── next-race.html
+    │   ├── race-countdown.html
+    │   └── race-flags.html
+    │
+    ├── css/                 # Stylesheets
+    │   ├── common.css       # Shared styles
+    │   ├── display.css      # Public display styles
+    │   └── interface.css    # Employee interface styles
+    │
+    └── js/                  # Client-side JavaScript
+        └── shared.js        # Shared utilities
+```
+
+## 🔧 Configuration
+
+### Race Settings
+
+Edit `config/config.js` to customize:
 
 ```javascript
-const config = {
-  // Race timing configuration
-  RACE_DURATION_MS: process.env.NODE_ENV === 'development' ? 60 * 1000 : 10 * 60 * 1000, // 1 min dev, 10 min prod
-  
-  // ... rest of configuration
+module.exports = {
+  MAX_CARS: 10,                    // Maximum cars per race
+  RACE_DURATION_MS: 600000,        // Race duration (10 minutes)
+  CAR_NUMBERS: [1,2,3,4,5,6,7,8,9,10], // Available car numbers
+  RACE_MODES: ['preparing', 'safe', 'hazard', 'danger', 'finish', 'ended']
 };
 ```
 
-If it's hard-coded to `10 * 60 * 1000`, update it to the conditional version above.
+### Development vs Production
 
-### Running in Different Modes
-
-#### Development Mode (1-minute races)
-
-Perfect for testing and development:
-
+**Development Mode** (1-minute races):
 ```bash
-npm run dev
+NODE_ENV=development npm run dev
 ```
 
-**What you'll see:**
-```
-⚡ Environment: development
-⏱️  Race duration: 1 minutes
-```
-
-**Features:**
-- ✅ Fast 1-minute races for quick testing
-- ✅ Detailed error messages with stack traces
-- ✅ Admin endpoints enabled (`/api/admin/reset`)
-- ✅ Auto-restart on file changes (nodemon)
-
-#### Production Mode (10-minute races)
-
-For actual race events:
-
+**Production Mode** (10-minute races):
 ```bash
-npm start
+NODE_ENV=production npm start
 ```
 
-**What you'll see:**
+## 📡 API Endpoints
+
+### Public Endpoints
+
 ```
-⚡ Environment: production
-⏱️  Race duration: 10 minutes
-```
-
-**Features:**
-- ✅ Full 10-minute races
-- ✅ Minimal error messages (security)
-- ✅ Admin endpoints disabled
-- ✅ Optimized for real-world use
-
-### Troubleshooting Environment Issues
-
-#### Problem: `npm start` shows development mode
-
-**Symptoms:**
-```
-⚡ Environment: development
-⏱️  Race duration: 1 minutes
+GET  /api/health          # System health check
+GET  /api/config          # System configuration
+GET  /api/race-state      # Current race state
+GET  /api/statistics      # Race statistics
 ```
 
-**Cause:** Your `.env` file has `NODE_ENV=development`
+### Protected Endpoints (Require Authentication)
 
-**Solution:**
-```bash
-# Remove NODE_ENV from .env
-nano .env
-# Delete the line: NODE_ENV=development
+**Receptionist Only:**
+```
+POST /api/races           # Create new race
+PUT  /api/races/next      # Update next race
 ```
 
-#### Problem: Race duration doesn't change between modes
-
-**Symptoms:**
-- `npm run dev` shows 10 minutes
-- `npm start` shows 10 minutes
-
-**Cause:** `config.js` is hard-coded
-
-**Solution:**
-```bash
-# Edit config.js
-nano config/config.js
-
-# Change from:
-RACE_DURATION_MS: 10 * 60 * 1000,
-
-# To:
-RACE_DURATION_MS: process.env.NODE_ENV === 'development' ? 60 * 1000 : 10 * 60 * 1000,
+**Observer Only:**
+```
+POST /api/laps            # Record a lap
 ```
 
-#### Problem: Scripts don't set NODE_ENV
+**Safety Official Only:**
+```
+PUT  /api/races/mode      # Change race mode
+POST /api/races/start     # Start race
+POST /api/races/stop      # Stop race
+```
 
-**Symptoms:**
-- Environment always shows "development"
-- Can't switch between modes
+## 🔌 WebSocket Events
 
-**Cause:** `package.json` scripts are missing `NODE_ENV=`
+### Client → Server
+- `join-room` - Join a specific room for updates
+- `create-race` - Create a new race (Receptionist)
+- `start-race` - Start the current race (Safety)
+- `change-mode` - Change race mode (Safety)
+- `record-lap` - Record a driver lap (Observer)
 
-**Solution:**
-```bash
-# Edit package.json
-nano package.json
+### Server → Client
+- `race-state-update` - Full race state update
+- `timer-update` - Race timer tick
+- `lap-recorded` - Lap successfully recorded
+- `race-started` - Race has started
+- `race-ended` - Race has ended
 
-# Update scripts section:
-"scripts": {
-    "start": "NODE_ENV=production node server.js",
-    "dev": "NODE_ENV=development nodemon server.js"
+## 💾 Data Persistence
+
+The system automatically saves race state to `data/race-state.json`:
+
+- **During active races**: Saves every 1 second for timer precision
+- **When idle**: Saves only after significant events
+- **On shutdown**: Saves final state gracefully
+
+State is automatically restored when the server restarts.
+
+## 🛠️ Troubleshooting
+
+### Server Won't Start
+
+**Error: Missing environment variables**
+```
+✗ Create a .env file with required keys:
+  RECEPTIONIST_KEY, OBSERVER_KEY, SAFETY_KEY
+```
+
+**Error: Port already in use**
+```
+✗ Change the PORT in your .env file or stop the process using port 8000
+```
+
+### Authentication Issues
+
+**Can't log in to employee interfaces**
+```
+✗ Check that your .env file has the correct authentication keys
+✗ Clear browser cache and try again
+```
+
+### Display Not Updating
+
+**Public displays showing old data**
+```
+✗ Check browser console for WebSocket connection errors
+✗ Verify server is running
+✗ Refresh the page (Ctrl+F5 / Cmd+Shift+R)
+```
+
+## 🎮 Usage Workflow
+
+### 1. Create a Race (Front Desk)
+- Log in with receptionist password
+- Enter race name
+- Add drivers with car assignments
+- Save as "Next Race"
+
+### 2. Start the Race (Race Control)
+- Log in with safety official password
+- Review next race details
+- Click "Start Race" when ready
+- Race timer begins, mode changes to "Safe"
+
+### 3. Track Laps (Lap-line Tracker)
+- Log in with observer password
+- Click car numbers as they cross the lap line
+- System automatically tracks lap times and counts
+
+### 4. Manage Race Flags (Race Control)
+- Change modes based on track conditions:
+  - **Safe** 🟢 - Normal racing
+  - **Hazard** 🟡 - Caution, reduced speed
+  - **Danger** 🔴 - Extreme caution, slow down
+  - **Finish** 🏁 - Race ending, checkered flag
+
+### 5. End the Race (Automatic/Manual)
+- Race ends automatically after configured duration
+- Can be ended early via Race Control
+- Final results displayed on Leader Board
+
+## 🎨 Customization
+
+### Changing Colors/Themes
+
+Edit `public/css/common.css` for global theme changes:
+
+```css
+:root {
+  --racing-green-light: #4CAF50;
+  --racing-orange: #FF6B35;
+  --flag-safe: #4CAF50;
+  --flag-hazard: #FFC107;
+  --flag-danger: #f44336;
 }
 ```
 
-### Verifying Your Setup
+### Modifying Race Duration
 
-Run these commands to verify everything is configured correctly:
-
-```bash
-# 1. Check .env file (should NOT have NODE_ENV)
-cat .env | grep NODE_ENV
-# Should return nothing or error
-
-# 2. Check package.json scripts
-cat package.json | grep -A 2 '"scripts"'
-# Should show NODE_ENV= in start and dev scripts
-
-# 3. Check config.js
-cat config/config.js | grep RACE_DURATION_MS
-# Should show the conditional (ternary) version
-
-# 4. Test development mode
-npm run dev
-# Should show: "Environment: development" and "1 minutes"
-
-# 5. Test production mode
-npm start
-# Should show: "Environment: production" and "10 minutes"
+Edit `.env`:
+```env
+RACE_DURATION_MS=600000  # 10 minutes in milliseconds
 ```
 
-### Quick Setup Script
+Or use development mode for 1-minute races during testing.
 
-Run this to auto-configure everything:
+## 📊 System Requirements
 
-```bash
-# Remove NODE_ENV from .env if it exists
-grep -v "NODE_ENV" .env > .env.tmp && mv .env.tmp .env
+### Minimum
+- CPU: 1 GHz dual-core
+- RAM: 512 MB
+- Storage: 100 MB
+- Network: 10 Mbps
 
-# Verify config is correct
-echo "Checking configuration..."
-cat config/config.js | grep -q "process.env.NODE_ENV === 'development'" && echo "✅ config.js is correct" || echo "❌ config.js needs fixing"
-cat package.json | grep -q "NODE_ENV=production" && echo "✅ package.json is correct" || echo "❌ package.json needs fixing"
+### Recommended
+- CPU: 2 GHz quad-core
+- RAM: 2 GB
+- Storage: 500 MB
+- Network: 100 Mbps
 
-echo "Setup complete! Try: npm run dev"
-```
+## 🔐 Security Best Practices
 
----
+1. **Change default passwords** in production
+2. **Use HTTPS** in production environments
+3. **Restrict network access** to trusted devices
+4. **Regularly update** dependencies
+5. **Monitor logs** for suspicious activity
 
-## 🔐 Access Keys
+## 🆘 Support
 
-The system uses environment variables for security. Set these in your `.env` file:
+For issues or questions:
+1. Check the troubleshooting section above
+2. Review server logs in the console
+3. Check browser console for client-side errors
+4. Verify all environment variables are set correctly
 
-```bash
-RECEPTIONIST_KEY=your_receptionist_key
-OBSERVER_KEY=your_observer_key  
-SAFETY_KEY=your_safety_key
-```
+## 📝 License
 
-**Default Demo Keys** (for development):
-- Receptionist: `demo_receptionist_123`
-- Observer: `demo_observer_456`
-- Safety Official: `demo_safety_789`
+MIT License - See LICENSE file for details
 
-**⚠️ Security Warning:** Change these keys before deploying to production!
+## 👥 Credits
 
----
+Member
 
-## 🖥️ System Interfaces
 
-### Employee Interfaces (Password Protected)
-
-1. **Front Desk** - `http://localhost:3000/front-desk`
-   - **User**: Receptionist
-   - **Password**: Value of `RECEPTIONIST_KEY`
-   - **Functions**: Create races, add/remove drivers
-
-2. **Race Control** - `http://localhost:3000/race-control`
-   - **User**: Safety Official  
-   - **Password**: Value of `SAFETY_KEY`
-   - **Functions**: Start races, control flags, end races
-
-3. **Lap-line Tracker** - `http://localhost:3000/lap-line-tracker`
-   - **User**: Lap-line Observer
-   - **Password**: Value of `OBSERVER_KEY`
-   - **Functions**: Record lap times by pressing car number buttons
-
-### Public Displays (No Password Required)
-
-1. **Leader Board** - `http://localhost:8000/leader-board`
-   - Shows real-time lap times and race standings
-   - Displays race timer and flag status
-
-2. **Next Race** - `http://localhost:8000/next-race`
-   - Shows upcoming race participants and car assignments
-   - Instructions for drivers
-
-3. **Race Countdown** - `http://localhost:8000/race-countdown`
-   - Displays race timer
-   - Current race information
-
-4. **Race Flags** - `http://localhost:8000/race-flags`
-   - Full-screen flag display
-   - Changes color based on race mode
+Oleg Synelnykov & Evans Chepkwony
 
 ---
 
-## 📱 User Guide
-
-### How to Use the System
-
-#### 1. Setting Up a Race (Receptionist)
-
-1. Go to `/front-desk` and enter the receptionist password
-2. Click "Add New Race Session" 
-3. Add drivers by typing names and clicking "Add Driver"
-4. Drivers are automatically assigned car numbers (1-8)
-5. The race appears in the "Upcoming Races" list
-
-#### 2. Starting a Race (Safety Official)
-
-1. Go to `/race-control` and enter the safety password
-2. You'll see the next race ready to start
-3. Click "Start Race" to begin the timer
-4. Race mode changes to "Safe" (green flag)
-
-#### 3. Controlling the Race (Safety Official)
-
-During the race, you can change modes:
-- **Safe** (Green): Normal racing conditions
-- **Hazard** (Yellow): Caution - drive slowly  
-- **Danger** (Red): Stop immediately
-- **Finish** (Checkered): Race over, return to pit lane
-
-#### 4. Recording Lap Times (Observer)
-
-1. Go to `/lap-line-tracker` and enter the observer password
-2. You'll see large buttons with car numbers (1-8)
-3. Press the button for each car as it crosses the finish line
-4. Lap times are automatically calculated and sent to the leaderboard
-
-#### 5. Viewing Race Progress (Spectators)
-
-- **Leader Board**: Shows fastest lap times, current positions, race timer
-- **Race Flags**: Shows current flag color full-screen
-- **Next Race**: Shows who's racing next
-
-#### 6. Ending a Race (Safety Official)
-
-1. When the timer expires, race automatically goes to "Finish" mode
-2. Click "End Race Session" once all cars return to pit lane
-3. System prepares for the next race
-
----
-
-## 🛠️ Technical Details
-
-### Architecture
-- **Backend**: Node.js with Express web server
-- **Real-time**: Socket.IO for live updates
-- **Frontend**: HTML, CSS, JavaScript (no frameworks)
-- **Data**: In-memory storage (resets on server restart)
-
-### Race Logic
-- Races last 10 minutes (production) or 1 minute (development)
-- Up to 8 cars per race (numbered 1-8)
-- Winner determined by fastest single lap time
-- Real-time updates to all connected displays
-
-### Security Features
-- Password protection for employee interfaces
-- 500ms delay on incorrect passwords
-- Environment variable-based access keys
-
----
-
-## 🔧 Development
-
-### Project Structure
-```
-beachside-racetrack/
-├── server.js              # Main server file
-├── config/config.js       # Configuration settings
-├── models/               # Data models
-├── routes/api.js         # REST API endpoints
-├── middleware/auth.js    # Authentication
-├── utils/               # Utilities and Socket.IO handlers
-└── public/              # Frontend files
-    ├── views/           # HTML pages
-    ├── css/            # Stylesheets  
-    └── js/             # JavaScript files
-```
-
-### Key Features
-- Real-time updates across all connected displays
-- Automatic lap time calculation
-- Winner determination by fastest lap
-- Password protection with brute-force delay
-- Persistent state across server restarts
-- Smart auto-save during active races
-
----
-
-## 🔧 Troubleshooting
-
-### Server Issues
-
-**Problem:** Server won't start
-- **Check:** Environment variables are set in `.env`
-- **Check:** Node.js version is 16 or higher (`node --version`)
-- **Solution:** Run `npm install` to ensure all dependencies are installed
-
-**Problem:** Port already in use
-- **Check:** Another service is using port 8000
-- **Solution:** Change PORT in `.env` or stop the other service
-
-### Access Issues
-
-**Problem:** Can't access interfaces
-- **Check:** Server is running (`npm start` shows server messages)
-- **Check:** Using correct URL (http://localhost:8000)
-- **Check:** Firewall isn't blocking the port
-
-3. **Authentication not working**
-   - Double-check the password matches your `.env` file
-   - Remember there's a 500ms delay on wrong passwords
-   - Try restarting the server
-
-4. **Real-time updates not working**
-   - Check browser console for errors
-   - Ensure Socket.IO connection is established
-   - Try refreshing the page
-
-5. **Wrong race duration**
-   - See the Environment Configuration section above
-   - Verify your `.env`, `package.json`, and `config.js` files
-
-### Development Tips
-
-- Use `npm run dev` for faster development (1-minute races)
-- Check browser console for JavaScript errors
-- Monitor server console for Socket.IO connection logs
-- Use multiple browser tabs to test different interfaces simultaneously
-
----
-
-## 📄 License
-
-This project is for educational and demonstration purposes.
-
----
-
-**Need Help?**
-- Check browser console for errors (F12)
-- Check server console for logs
-- Verify all environment variables are set
-- Ensure Node.js version is 16+
-- Try restarting the server
+**Happy Racing! 🏁**

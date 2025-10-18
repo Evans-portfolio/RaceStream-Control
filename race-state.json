@@ -1,0 +1,9 @@
+{
+  "currentRace": null,
+  "nextRace": null,
+  "upcomingRaces": [],
+  "timer": null,
+  "raceStartTime": null,
+  "raceDurationMs": 600000,
+  "_autoFinishOldMode": null
+}
