@@ -1,45 +1,49 @@
 # 🏁 Beachside Racetrack System
 
-A real-time racetrack management system built with Node.js and Socket.IO for managing races, timing laps, and informing spectators at Beachside Racetrack.
+A real-time racetrack management system built with Node.js and Socket.IO for managing races, timing laps, and displaying information to spectators at Beachside Racetrack.
 
-## 🚀 Quick Start
+---
+
+## 🚀 How to Launch the Project
 
 ### Prerequisites
-- Node.js (version 16 or higher)
-- npm (comes with Node.js)
+- **Node.js** (version 16 or higher)
+- **npm** (comes with Node.js)
 
-### Installation
+### Installation Steps
 
-1. **Clone or download the project files**
-2. **Navigate to the project directory**
+1. **Navigate to the project directory**
    ```bash
    cd racetrack
    ```
 
-3. **Install dependencies**
+2. **Install dependencies**
    ```bash
    npm install
    ```
 
-4. **Set up environment variables**
-   ```bash
-   # Create .env file in project root
-   nano .env
+3. **Set up environment variables**
    
-   # Add the required variables (see Access Keys section below)
+   Create a `.env` file in the project root:
+   ```bash
+   # Create .env file
+   cp .env.example .env
+   
+   # Edit .env with your preferred access keys
+   # For development, you can use the demo keys provided
    ```
 
 5. **Start the server**
    ```bash
-   # For production (10-minute races)
+   # For production mode (10-minute races)
    npm start
    
-   # For development (1-minute races)
+   # For development mode (1-minute races)
    npm run dev
    ```
 
 6. **Access the system**
-   - Open your browser and go to `http://localhost:8000`
+   - Open your browser and go to `http://localhost:3000`
    - You'll see a list of all available interfaces
 
 ---
@@ -56,6 +60,7 @@ This system has two operating modes that affect race duration and system behavio
 | **Command** | `npm run dev` | `npm start` |
 | **Use Case** | Testing/Development | Live racing events |
 | **Error Messages** | Detailed (with stack traces) | Minimal (for security) |
+| **Admin Endpoints** | Available | Disabled |
 
 ### Setting Up Your Environment
 
@@ -70,7 +75,7 @@ OBSERVER_KEY=your_observer_key
 SAFETY_KEY=your_safety_key
 
 # Server Configuration
-PORT=8000
+PORT=3000
 
 # IMPORTANT: Do NOT set NODE_ENV here!
 # Let package.json scripts control the environment
@@ -85,7 +90,8 @@ Your `package.json` should have these scripts:
 ```json
 "scripts": {
     "start": "NODE_ENV=production node server.js",
-    "dev": "NODE_ENV=development nodemon server.js"
+    "dev": "NODE_ENV=development nodemon server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
 }
 ```
 
@@ -131,6 +137,7 @@ npm run dev
 **Features:**
 - ✅ Fast 1-minute races for quick testing
 - ✅ Detailed error messages with stack traces
+- ✅ Admin endpoints enabled (`/api/admin/reset`)
 - ✅ Auto-restart on file changes (nodemon)
 
 #### Production Mode (10-minute races)
@@ -150,6 +157,7 @@ npm start
 **Features:**
 - ✅ Full 10-minute races
 - ✅ Minimal error messages (security)
+- ✅ Admin endpoints disabled
 - ✅ Optimized for real-world use
 
 ### Troubleshooting Environment Issues
@@ -257,14 +265,12 @@ echo "Setup complete! Try: npm run dev"
 
 ## 🔐 Access Keys
 
-The system uses environment variables for security. Create a `.env` file in the project root with these variables:
+The system uses environment variables for security. Set these in your `.env` file:
 
 ```bash
-# .env file
-RECEPTIONIST_KEY=your_secure_receptionist_key
-OBSERVER_KEY=your_secure_observer_key  
-SAFETY_KEY=your_secure_safety_key
-PORT=8000
+RECEPTIONIST_KEY=your_receptionist_key
+OBSERVER_KEY=your_observer_key  
+SAFETY_KEY=your_safety_key
 ```
 
 **Default Demo Keys** (for development):
@@ -272,10 +278,7 @@ PORT=8000
 - Observer: `demo_observer_456`
 - Safety Official: `demo_safety_789`
 
-**⚠️ Security Warning:** 
-- Use strong, unique keys for each role
-- Never commit `.env` file to version control
-- Change default keys
+**⚠️ Security Warning:** Change these keys before deploying to production!
 
 ---
 
@@ -283,17 +286,17 @@ PORT=8000
 
 ### Employee Interfaces (Password Protected)
 
-1. **Front Desk** - `http://localhost:8000/front-desk`
+1. **Front Desk** - `http://localhost:3000/front-desk`
    - **User**: Receptionist
    - **Password**: Value of `RECEPTIONIST_KEY`
    - **Functions**: Create races, add/remove drivers
 
-2. **Race Control** - `http://localhost:8000/race-control`
+2. **Race Control** - `http://localhost:3000/race-control`
    - **User**: Safety Official  
    - **Password**: Value of `SAFETY_KEY`
    - **Functions**: Start races, control flags, end races
 
-3. **Lap-line Tracker** - `http://localhost:8000/lap-line-tracker`
+3. **Lap-line Tracker** - `http://localhost:3000/lap-line-tracker`
    - **User**: Lap-line Observer
    - **Password**: Value of `OBSERVER_KEY`
    - **Functions**: Record lap times by pressing car number buttons
@@ -372,7 +375,7 @@ During the race, you can change modes:
 - **Backend**: Node.js with Express web server
 - **Real-time**: Socket.IO for live updates
 - **Frontend**: HTML, CSS, JavaScript (no frameworks)
-- **Data**: Persistent storage in `race-state.json` with auto-save
+- **Data**: In-memory storage (resets on server restart)
 
 ### Race Logic
 - Races last 10 minutes (production) or 1 minute (development)
@@ -391,47 +394,48 @@ During the race, you can change modes:
 
 ### Project Structure
 ```
-racetrack/
-├── .env                   # Environment variables
-├── race-state.json        # Persistent race data (auto-saved)
-├── config/
-│   └── config.js          # System configuration
-├── models/                # Data models (Driver, RaceSession, etc.)
-├── routes/
-│   └── api.js             # REST API endpoints
-├── middleware/
-│   ├── auth.js            # Authentication
-│   └── errorHandler.js    # Error handling
-├── utils/                 # Utilities and Socket.IO handlers
-└── public/                # Frontend files
-    ├── index.html         # Main page with interface links
-    ├── interfaces/        # Employee and public HTML pages
-    ├── css/               # Stylesheets  
-    └── js/                # JavaScript files
+beachside-racetrack/
+├── server.js              # Main server file
+├── config/config.js       # Configuration settings
+├── models/               # Data models
+├── routes/api.js         # REST API endpoints
+├── middleware/auth.js    # Authentication
+├── utils/               # Utilities and Socket.IO handlers
+└── public/              # Frontend files
+    ├── views/           # HTML pages
+    ├── css/            # Stylesheets  
+    └── js/             # JavaScript files
 ```
 
-### Adding New Features
-
-1. **Server-side**: Add logic to `utils/socketHandlers.js`
-2. **Client-side**: Add JavaScript to appropriate files in `public/js/`
-3. **Styling**: Add CSS to files in `public/css/`
-4. **Real-time updates**: Use Socket.IO events
+### Key Features
+- Real-time updates across all connected displays
+- Automatic lap time calculation
+- Winner determination by fastest lap
+- Password protection with brute-force delay
+- Persistent state across server restarts
+- Smart auto-save during active races
 
 ---
 
-## 🐛 Troubleshooting
+## 🔧 Troubleshooting
 
-### Common Issues
+### Server Issues
 
-1. **Server won't start**
-   - Check that all environment variables are set in `.env`
-   - Ensure Node.js version is 16 or higher
-   - Run `npm install` to install dependencies
+**Problem:** Server won't start
+- **Check:** Environment variables are set in `.env`
+- **Check:** Node.js version is 16 or higher (`node --version`)
+- **Solution:** Run `npm install` to ensure all dependencies are installed
 
-2. **Can't access interfaces**
-   - Make sure server is running (`npm start` or `npm run dev`)
-   - Check that you're using the correct port (default 8000)
-   - Verify firewall isn't blocking the port
+**Problem:** Port already in use
+- **Check:** Another service is using port 8000
+- **Solution:** Change PORT in `.env` or stop the other service
+
+### Access Issues
+
+**Problem:** Can't access interfaces
+- **Check:** Server is running (`npm start` shows server messages)
+- **Check:** Using correct URL (http://localhost:8000)
+- **Check:** Firewall isn't blocking the port
 
 3. **Authentication not working**
    - Double-check the password matches your `.env` file
@@ -456,117 +460,15 @@ racetrack/
 
 ---
 
-## � Data Persistence
-
-### Overview
-
-The system automatically saves and restores all race data, ensuring continuity even after server restarts.
-
-### What Gets Persisted
-
-The following data is automatically saved to `race-state.json`:
-
-- **All upcoming races** with drivers and car assignments
-- **Current active race** (if running)
-- **Race timer state** (race start timestamp and duration)
-- **Race mode** (Safe, Hazard, Danger, Finish, etc.)
-- **All lap times** and driver statistics
-- **Last completed race results** (for leaderboard display)
-
-### How Persistence Works
-
-#### Auto-Save
-
-The system uses two strategies to ensure data is never lost:
-
-1. **Periodic Auto-Save**: State is saved every 5 seconds
-2. **Event-Based Save**: State is immediately saved after critical operations:
-   - Creating or deleting a race
-   - Starting or ending a race
-   - Changing race mode
-   - Recording lap times
-   - Editing race details
-
-#### State Recovery on Restart
-
-When the server restarts, it:
-
-1. **Loads the saved state** from `race-state.json`
-2. **Reconstructs all races** and driver data
-3. **Restores the race timer** with real-time alignment
-4. **Resumes countdown** from where it left off
-
-**Example:** If the server went down with 8 minutes 26 seconds remaining, and was offline for 2 minutes, it will resume with 6 minutes 26 seconds remaining.
-
-#### Timer Behavior During Downtime
-
-The system maintains **real-time alignment** for race timers:
-
-- Timer is based on **absolute start timestamp**, not elapsed time
-- If server is offline during a race, the timer continues counting in "real time"
-- When the server restarts:
-  - If the race should have finished during downtime → Automatically set to FINISH mode
-  - If the race is still active → Resume with correct remaining time
-  - Timer broadcast resumes normally
-
-### Manual Backup
-
-While auto-save handles most scenarios, you can manually backup the state:
-
-```bash
-# Backup the current state
-cp race-state.json race-state-backup-$(date +%Y%m%d-%H%M%S).json
-
-# Restore from a backup
-cp race-state-backup-20250108-143022.json race-state.json
-# Then restart the server
-```
-
-### Clearing Persisted Data
-
-To start fresh (useful for testing):
-
-```bash
-# Stop the server (Ctrl+C)
-# Delete the state file
-rm race-state.json
-# Restart the server
-npm start
-```
-
-### Persistence File Location
-
-- **File**: `race-state.json` (in project root)
-- **Format**: JSON
-- **Size**: Typically < 10KB
-- **Git**: Automatically ignored (in `.gitignore`)
-
-### Technical Details
-
-The persistence system:
-- Uses Node.js `fs` module for synchronous file I/O
-- Handles errors gracefully (continues running if save fails)
-- Validates data integrity on load
-- Rebuilds object references after deserialization
-- Maintains real-time timer accuracy using timestamps
-
-### Best Practices
-
-1. **Don't edit `race-state.json` manually** while server is running
-2. **Monitor disk space** in production (though file is tiny)
-3. **Backup before major updates** to the server
-4. **Test recovery** by restarting server during a race
-
----
-
 ## 📄 License
 
 This project is for educational and demonstration purposes.
 
 ---
 
-**Need Help?** 
-- Check the Environment Configuration section above
-- Check the browser console for errors
-- Look at server console logs
-- Ensure all environment variables are properly set
+**Need Help?**
+- Check browser console for errors (F12)
+- Check server console for logs
+- Verify all environment variables are set
+- Ensure Node.js version is 16+
+- Try restarting the server
