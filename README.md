@@ -34,7 +34,7 @@ A real-time race management and display system built with Node.js, Express, and 
 ### 1. Clone or Download the Project
 
 ```bash
-git clone <your-repository-url>
+git clone https://gitea.kood.tech/evanschepkwony1/racetrack
 cd beachside-racetrack
 ```
 
