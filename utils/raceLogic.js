@@ -9,7 +9,7 @@ class RaceState {
         this.currentRace = null;        // Currently active race
         this.nextRace = null;           // Next race waiting to start
         this.upcomingRaces = [];        // Additional queued races
-        this.mode = config.RACE_MODES.PREPARING;  // Current race mode
+        this.mode = config.RACE_MODES.DANGER;  // Current race mode (track unsafe by default)
         this.timer = null;              // Race timer object
         this.raceHistory = [];          // Completed races (for bonus features)
         
@@ -167,16 +167,9 @@ class RaceState {
         const completedRace = this.currentRace;
         this.currentRace = null;
 
-        // Set mode to ended
-        this.mode = config.RACE_MODES.ENDED;
-
-        // If there's a next race waiting, prepare it
-        if (this.nextRace) {
-            // After a short delay, set mode back to preparing
-            setTimeout(() => {
-                this.mode = config.RACE_MODES.PREPARING;
-            }, 2000);
-        }
+        // Mode stays DANGER after race ends (per requirement 22)
+        // This signals to displays that session has ended
+        this.mode = config.RACE_MODES.DANGER;
 
         console.log(`Ended race: ${completedRace.name}`);
         return completedRace;
@@ -188,9 +181,9 @@ class RaceState {
             throw new Error('No active race');
         }
 
-        // Don't record laps if race has ended
-        if (this.mode === config.RACE_MODES.ENDED) {
-            throw new Error('Race session has ended');
+        // Don't record laps if race is finished
+        if (this.mode === config.RACE_MODES.FINISH) {
+            throw new Error('Cannot record laps - race is finished');
         }
 
         const lapTime = this.currentRace.recordLap(carNumber);

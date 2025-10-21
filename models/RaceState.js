@@ -9,7 +9,7 @@ class RaceState {
         this.currentRace = null;        // Currently active race
         this.nextRace = null;           // Next race waiting to start
         this.upcomingRaces = [];        // Additional queued races
-        this.mode = config.RACE_MODES.PREPARING;  // Current race mode
+        this.mode = config.RACE_MODES.DANGER;  // Default mode when no race (Red flag)
         this.timer = null;              // Race timer object
         this.raceHistory = [];          // Completed races (for bonus features)
         
@@ -210,7 +210,7 @@ class RaceState {
         this.currentRace = null;
 
         // Keep mode as DANGER (already set by handleEndRace)
-        // The mode will transition to PREPARING when next race starts
+        // The mode will change to SAFE when Safety Official starts the next race
 
         // If there's a next race waiting, it will be shown in DANGER mode
         // until Safety Official starts it
@@ -226,8 +226,8 @@ class RaceState {
             throw new Error('No active race');
         }
 
-        // Don't record laps if race has ended
-        if (this.mode === config.RACE_MODES.ENDED) {
+        // Don't record laps after race has finished or ended (mode is DANGER and no currentRace)
+        if (this.mode === config.RACE_MODES.FINISH && !this.currentRace) {
             throw new Error('Race session has ended');
         }
 
@@ -345,8 +345,8 @@ class RaceState {
             this.upcomingRaces = data.upcomingRaces.map(raceData => Race.fromJSON(raceData));
         }
 
-        // Restore mode
-        this.mode = data.mode || config.RACE_MODES.PREPARING;
+        // Restore mode - default to DANGER when no race
+        this.mode = data.mode || config.RACE_MODES.DANGER;
         this._autoFinishOldMode = data._autoFinishOldMode || null;
 
         // Restore timer if there was an active race

@@ -298,7 +298,7 @@ function handleEndRace() {
         // Check if this was an auto-finished race
         const autoFinished = raceState._autoFinished || false;
         
-        // THEN: End the race session (this will change mode to ENDED, then PREPARING)
+        // THEN: End the race session (mode stays DANGER)
         const result = raceState.endRace(autoFinished);
         
         // Reset auto-finish flag
