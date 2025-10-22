@@ -126,7 +126,10 @@ function handleAuthentication(data) {
             socket.emit('auth-success', { role: userRole });
         } else {
             console.log(`Authentication failed: ${socket.id} for ${interfaceName}`);
-            socket.emit('auth-failure', { message: 'Invalid access key' });
+            // Server waits 500ms before responding to incorrect access key
+            setTimeout(() => {
+                socket.emit('auth-failure', { message: 'Invalid access key' });
+            }, 500);
         }
     } catch (error) {
         console.error('Authentication error:', error);

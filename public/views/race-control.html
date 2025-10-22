@@ -13,7 +13,7 @@
         <div class="auth-form">
             <h2>🏁 Race Control Access</h2>
             <p>Enter safety official access key</p>
-            <input type="password" id="access-key" placeholder="Access Key" autocomplete="off">
+            <input type="password" id="access-key" placeholder="Access Key" autocomplete="off" autofocus>
             <button onclick="authenticate()">Login</button>
             <div class="auth-error" id="auth-error"></div>
         </div>
@@ -227,11 +227,10 @@
                 // Remove invalid key from sessionStorage
                 sessionStorage.removeItem('raceControlAccessKey');
                 
-                setTimeout(() => {
-                    showAuthError(data.message || 'Invalid access key');
-                    accessKeyInput.value = '';
-                    accessKeyInput.focus();
-                }, 500);
+                // Server already waited 500ms before sending this
+                showAuthError(data.message || 'Invalid access key');
+                accessKeyInput.value = '';
+                accessKeyInput.focus();
             });
 
             // Race state updates

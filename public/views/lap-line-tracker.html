@@ -13,7 +13,7 @@
         <div class="auth-form">
             <h2>🏁 Lap-line Tracker Access</h2>
             <p>Enter observer access key</p>
-            <input type="password" id="access-key" placeholder="Access Key" autocomplete="off">
+            <input type="password" id="access-key" placeholder="Access Key" autocomplete="off" autofocus>
             <button onclick="authenticate()">Login</button>
             <div class="auth-error" id="auth-error"></div>
         </div>
@@ -141,6 +141,12 @@
         }
 
         function checkOrientation() {
+            // Don't show orientation message if not authenticated yet
+            if (!isAuthenticated) {
+                orientationMessage.style.display = 'none';
+                return;
+            }
+            
             // Show orientation message on small screens in portrait mode
             if (window.innerWidth < 768 && window.innerHeight > window.innerWidth) {
                 orientationMessage.style.display = 'flex';
@@ -205,11 +211,10 @@
                 // Remove invalid key from sessionStorage
                 sessionStorage.removeItem('lapLineTrackerAccessKey');
                 
-                setTimeout(() => {
-                    showAuthError(data.message || 'Invalid access key');
-                    accessKeyInput.value = '';
-                    accessKeyInput.focus();
-                }, 500);
+                // Server already waited 500ms before sending this
+                showAuthError(data.message || 'Invalid access key');
+                accessKeyInput.value = '';
+                accessKeyInput.focus();
             });
 
             // Race state updates
