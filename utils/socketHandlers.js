@@ -57,6 +57,7 @@ function init(socketIO) {
         
         // Edit race events
         socket.on('start-edit-race', handleStartEditRace);
+        socket.on('update-race-name', handleUpdateRaceName);
         socket.on('update-race-driver', handleUpdateRaceDriver);
         socket.on('add-race-driver', handleAddRaceDriver);
         socket.on('remove-race-driver', handleRemoveRaceDriver);
@@ -293,7 +294,7 @@ function handleEndRace() {
         io.to('next-race').emit('mode-changed', { mode: config.RACE_MODES.DANGER });
         io.to('race-countdown').emit('mode-changed', { mode: config.RACE_MODES.DANGER });
         
-        console.log(`Race mode changed: ${previousMode} → ${config.RACE_MODES.DANGER}`);
+        console.log(`Race mode changed: ${previousMode} â†’ ${config.RACE_MODES.DANGER}`);
         
         // Check if this was an auto-finished race
         const autoFinished = raceState._autoFinished || false;
@@ -363,7 +364,7 @@ function handleSetRaceMode(data) {
         
         socket.emit('mode-changed', { mode: data.mode });
         
-        console.log(`Race mode changed by ${socket.id}: ${result.oldMode} → ${result.newMode}`);
+        console.log(`Race mode changed by ${socket.id}: ${result.oldMode} â†’ ${result.newMode}`);
         
     } catch (error) {
         console.error('Set race mode error:', error);
@@ -436,7 +437,7 @@ function handleDisconnect() {
                 race.stopEditing();
                 saveState(); // Save state after auto-canceling edit
                 broadcastRaceStateUpdate();
-                console.log(`🔄 Auto-cancelled race edit for "${race.name}" due to disconnect (${socket.id})`);
+                console.log(`ðŸ”„ Auto-cancelled race edit for "${race.name}" due to disconnect (${socket.id})`);
             }
         } catch (error) {
             console.error('Error auto-canceling race edit on disconnect:', error);
@@ -505,7 +506,7 @@ function startTimerBroadcast() {
                     // Notify race control specifically
                     io.emit('mode-changed', { mode: timer.newMode });
                     
-                    console.log(`Auto-finish mode change broadcast: ${timer.oldMode} → ${timer.newMode}`);
+                    console.log(`Auto-finish mode change broadcast: ${timer.oldMode} â†’ ${timer.newMode}`);
                 }
             }
         } catch (error) {
@@ -586,6 +587,40 @@ function handleStartEditRace(data) {
     } catch (error) {
         console.error('Start edit race error:', error);
         socket.emit('error', { message: error.message || 'Failed to start editing race' });
+    }
+}
+
+function handleUpdateRaceName(data) {
+    const socket = this;
+    
+    try {
+        if (!socket.isAuthenticated || socket.userRole !== 'receptionist') {
+            socket.emit('error', { message: 'Unauthorized' });
+            return;
+        }
+
+        const raceState = getRaceState();
+        const race = raceState.getRaceById(data.raceId);
+        
+        if (!race) {
+            socket.emit('error', { message: 'Race not found' });
+            return;
+        }
+
+        if (!race.isEditing) {
+            socket.emit('error', { message: 'Race is not in edit mode' });
+            return;
+        }
+
+        race.updateName(data.newName);
+        broadcastRaceStateUpdate();
+        
+        socket.emit('race-name-updated', { raceId: race.id, newName: data.newName });
+        console.log(`Race name updated: ${race.id} -> "${data.newName}"`);
+        
+    } catch (error) {
+        console.error('Update race name error:', error);
+        socket.emit('error', { message: error.message || 'Failed to update race name' });
     }
 }
 

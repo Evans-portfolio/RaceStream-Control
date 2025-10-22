@@ -145,6 +145,27 @@ class Race {
         return driver;
     }
 
+    // Update the race name
+    updateName(newName) {
+        if (!newName || typeof newName !== 'string') {
+            throw new Error('Race name is required and must be a string');
+        }
+
+        if (newName.trim().length === 0) {
+            throw new Error('Race name cannot be empty');
+        }
+
+        if (newName.length > 100) {
+            throw new Error('Race name too long (max 100 characters)');
+        }
+
+        const oldName = this.name;
+        this.name = newName.trim();
+        console.log(`Updated race name: "${oldName}" -> "${this.name}"`);
+        
+        return this.name;
+    }
+
     // Start editing this race
     startEditing() {
         if (this.startedAt) {

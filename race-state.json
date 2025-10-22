@@ -1,7 +1,59 @@
 {
   "currentRace": null,
-  "nextRace": null,
-  "upcomingRaces": [],
+  "nextRace": {
+    "id": "76751678-ae15-4ea6-ae76-5c35eab33c91",
+    "name": "nana",
+    "drivers": [
+      {
+        "id": "c356fd5a-6427-4b0a-a73e-baf0016856cc",
+        "name": "adfadf",
+        "carNumber": 1,
+        "raceId": "76751678-ae15-4ea6-ae76-5c35eab33c91",
+        "currentLap": 0,
+        "lapTimes": [],
+        "bestLapTime": null,
+        "lastLapTime": null,
+        "lastLapTimestamp": null,
+        "formattedTimes": {
+          "bestLap": "--:--",
+          "lastLap": "--:--",
+          "averageLap": "--:--"
+        }
+      }
+    ],
+    "createdAt": "2025-10-22T09:30:09.469Z",
+    "startedAt": null,
+    "endedAt": null,
+    "isEditing": false
+  },
+  "upcomingRaces": [
+    {
+      "id": "b5990c30-3740-43a6-a04c-d9a92b3b87d4",
+      "name": "dada",
+      "drivers": [
+        {
+          "id": "ecae7e59-8fab-483d-8eba-e574780a3900",
+          "name": "ada",
+          "carNumber": 1,
+          "raceId": "b5990c30-3740-43a6-a04c-d9a92b3b87d4",
+          "currentLap": 0,
+          "lapTimes": [],
+          "bestLapTime": null,
+          "lastLapTime": null,
+          "lastLapTimestamp": null,
+          "formattedTimes": {
+            "bestLap": "--:--",
+            "lastLap": "--:--",
+            "averageLap": "--:--"
+          }
+        }
+      ],
+      "createdAt": "2025-10-22T09:30:22.316Z",
+      "startedAt": null,
+      "endedAt": null,
+      "isEditing": false
+    }
+  ],
   "mode": "danger",
   "timer": null,
   "raceStartTime": null,

@@ -249,38 +249,51 @@
 
             socket.on('race-edit-saved', (data) => {
                 showNotification('Race updated successfully!', NotificationTypes.SUCCESS);
-                editingRaceId = null;
-                editingRaceBackup = null;
-                clearNewRaceForm();
+                // Data will be updated via race-state-update event
             });
 
             socket.on('race-edit-cancelled', (data) => {
-                editingRaceId = null;
-                editingRaceBackup = null;
-                clearNewRaceForm();
-                updateStatusBar(); // Clear "Editing" notification
+                showNotification('Race editing cancelled', NotificationTypes.INFO);
             });
 
-            socket.on('driver-added-to-race', (data) => {
-                console.log('Driver added to race:', data);
-            });
-
-            socket.on('driver-removed-from-race', (data) => {
-                console.log('Driver removed from race:', data);
-            });
-
-            socket.on('driver-updated', (data) => {
-                console.log('Driver updated:', data);
+            socket.on('race-deleted', (data) => {
+                showNotification('Race session deleted', NotificationTypes.SUCCESS);
             });
         }
 
         function showAuthError(message) {
-            authError.textContent = message;
-            if (message) {
-                authError.classList.add('visible');
+            if (!message) {
+                authError.textContent = '';
+                authError.style.display = 'none';
             } else {
-                authError.classList.remove('visible');
+                authError.textContent = message;
+                authError.style.display = 'block';
             }
+        }
+
+        // Create race session
+        function createRaceSession() {
+            if (currentDrivers.length === 0) {
+                showNotification('Please add at least one driver', NotificationTypes.WARNING);
+                return;
+            }
+
+            const raceName = document.getElementById('race-name').value.trim();
+            
+            // Send to server
+            socket.emit('create-race', {
+                name: raceName || `Race ${Date.now()}`,
+                drivers: currentDrivers
+            });
+        }
+
+        function clearNewRaceForm() {
+            document.getElementById('race-name').value = '';
+            currentDrivers = [];
+            updateCurrentDriversList();
+            updateAvailableCarNumbers();
+            driverNameInput.value = '';
+            carNumberSelect.value = 'auto';
         }
 
         // Driver management
@@ -292,46 +305,42 @@
                 return;
             }
 
-            // Check for duplicate names
-            if (currentDrivers.some(d => d.name.toLowerCase() === name.toLowerCase())) {
-                showNotification('Driver name already exists', NotificationTypes.WARNING);
+            // Check for duplicate names (case insensitive)
+            const normalizedName = name.toLowerCase();
+            const duplicate = currentDrivers.find(d => d.name.toLowerCase() === normalizedName);
+            if (duplicate) {
+                showNotification(`Driver "${name}" already added`, NotificationTypes.WARNING);
                 return;
             }
 
+            // Maximum 8 drivers
             if (currentDrivers.length >= 8) {
                 showNotification('Maximum 8 drivers per race', NotificationTypes.WARNING);
                 return;
             }
 
-            // Get selected car number
-            const selectedCarNumber = carNumberSelect.value;
+            // Get car number
             let carNumber;
-            
-            if (selectedCarNumber === 'auto') {
-                // Auto-assign next available number
+            if (carNumberSelect.value === 'auto') {
                 carNumber = getNextCarNumber();
             } else {
-                // Use selected number
-                carNumber = parseInt(selectedCarNumber);
-                
-                // Check if number is already taken
-                if (currentDrivers.some(d => d.carNumber === carNumber)) {
+                carNumber = parseInt(carNumberSelect.value);
+                // Check if car number already in use
+                if (currentDrivers.find(d => d.carNumber === carNumber)) {
                     showNotification(`Car #${carNumber} is already assigned`, NotificationTypes.WARNING);
                     return;
                 }
             }
 
-            // Add driver to temporary list
-            const driver = {
-                name: name,
-                carNumber: carNumber
-            };
-
-            currentDrivers.push(driver);
-            driverNameInput.value = '';
-            carNumberSelect.value = 'auto'; // Reset to auto
+            // Add driver
+            currentDrivers.push({ name, carNumber });
             updateCurrentDriversList();
             updateAvailableCarNumbers(); // Update dropdown options
+
+            // Clear inputs
+            driverNameInput.value = '';
+            carNumberSelect.value = 'auto';
+            driverNameInput.focus();
         }
 
         function removeDriver(index) {
@@ -386,56 +395,35 @@
             currentDriversList.innerHTML = html;
         }
 
-        // Race session management
-        function createRaceSession() {
-            if (currentDrivers.length === 0) {
-                showNotification('Please add at least one driver', NotificationTypes.WARNING);
-                return;
-            }
-
-            const raceName = document.getElementById('race-name').value.trim() || `Race ${Date.now()}`;
-            
-            const raceData = {
-                name: raceName,
-                drivers: [...currentDrivers]
-            };
-
-            socket.emit('create-race', raceData);
-        }
-
-        function clearNewRaceForm() {
-            document.getElementById('race-name').value = '';
-            currentDrivers = [];
-            updateCurrentDriversList();
-            updateAvailableCarNumbers(); // Reset car number dropdown
-        }
-
+        // Race list management
         function updateRacesList(raceState) {
-            const upcomingRaces = [];
+            const allRaces = [];
             
-            // Add next race if it exists
+            // Add next race if exists
             if (raceState.nextRace) {
-                upcomingRaces.push(raceState.nextRace);
+                allRaces.push(raceState.nextRace);
             }
             
-            // Add any additional upcoming races
-            if (raceState.upcomingRaces) {
-                upcomingRaces.push(...raceState.upcomingRaces);
+            // Add upcoming races
+            if (raceState.upcomingRaces && raceState.upcomingRaces.length > 0) {
+                allRaces.push(...raceState.upcomingRaces);
             }
 
-            if (upcomingRaces.length === 0) {
+            if (allRaces.length === 0) {
                 racesList.innerHTML = '<div class="no-data">No race sessions scheduled</div>';
                 return;
             }
 
-            const html = upcomingRaces.map((race, index) => {
+            const html = allRaces.map((race, index) => {
+                // Check if this race is being edited
                 const isEditing = race.isEditing || false;
-                const editingClass = isEditing ? 'race-editing' : '';
-                const editingBadge = isEditing ? '<span class="editing-badge">✏️ Being Edited</span>' : '';
-                const queueNumber = index + 1; // Race queue number (1, 2, 3...)
+                const editingBadge = isEditing ? '<span class="editing-badge">✏️ Editing</span>' : '';
+                
+                // Queue number (starts from 1)
+                const queueNumber = index + 1;
                 
                 return `
-                <div class="race-item ${editingClass}">
+                <div class="race-card ${isEditing ? 'editing' : ''}">
                     <div class="race-header">
                         <div class="race-title">
                             <span class="queue-number">#${queueNumber}</span>
@@ -532,8 +520,18 @@
             }
 
             // Send updates to server
-            // First, sync all drivers
+<!--RED_START-->            // First, update race name if changed
+            const newRaceName = document.getElementById('race-name').value.trim();
             const race = editingRaceBackup;
+            
+            if (newRaceName !== race.name) {
+                socket.emit('update-race-name', {
+                    raceId: editingRaceId,
+                    newName: newRaceName
+                });
+            }
+            
+            // Then, sync all drivers<!--RED_END-->
             const oldDrivers = race.drivers || [];
             
             // Find removed drivers
