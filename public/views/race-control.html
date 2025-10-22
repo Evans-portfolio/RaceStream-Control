@@ -144,7 +144,7 @@
         const nextRaceTitle = document.getElementById('next-race-title');
         const nextRaceContent = document.getElementById('next-race-content');
 
-        // Flag buttons
+        // Flag control buttons
         const flagButtons = {
             safe: document.getElementById('flag-safe'),
             hazard: document.getElementById('flag-hazard'),
@@ -249,53 +249,31 @@
                 console.log('Race mode changed:', data);
                 currentMode = data.newMode;
                 
-                // If auto-finish, immediately disable all flag buttons except Finish
-                if (data.autoFinish && data.newMode === 'finish') {
-                    console.log('Auto-finish detected - disabling all flags except Finish');
-                    
-                    // Disable all flag buttons immediately
-                    Object.values(flagButtons).forEach(btn => {
-                        if (btn.id !== 'flag-finish') {
-                            btn.disabled = true;
-                        }
-                        btn.classList.remove('active');
-                    });
-                    
-                    // Activate and enable Finish button
-                    if (flagButtons.finish) {
-                        flagButtons.finish.disabled = false;
-                        flagButtons.finish.classList.add('active');
-                    }
-                    
-                    // Enable End Race button
-                    endRaceBtn.disabled = false;
-                }
-                
-                // Update UI immediately
+                // Update UI
                 if (currentRaceState) {
-                    updateControls(currentRaceState);
-                    updateRaceInfo(currentRaceState);
+                    currentRaceState.mode = data.newMode;
+                    updateInterface(currentRaceState);
                 }
                 
                 // Show alert for auto-finish
-                if (data.autoFinish) {
-                    showAlert('⏰ Time expired! Race automatically finished.', 'success');
+                if (data.autoFinished) {
+                    showAlert('⏰ Race time expired - Automatically set to Finish mode', 'alert');
                 }
             });
 
-            // Success/Error messages
             socket.on('race-started', (data) => {
-                showAlert('Race started successfully!', 'success');
+                console.log('Race started:', data);
+                showAlert(`Race started: ${data.race.name}`, 'success');
+                socket.emit('get-race-state');
             });
 
             socket.on('race-ended', (data) => {
-                const message = data.autoFinished 
-                    ? '⏰ Time expired! Race automatically finished.' 
-                    : 'Race session ended. Preparing next race...';
+                console.log('Race ended:', data);
+                const message = data.autoFinished ? 
+                    `Race auto-finished: ${data.race.name}` : 
+                    `Race ended: ${data.race.name}`;
                 showAlert(message, 'success');
-                // Reset timer display
-                timerDisplay.textContent = '--:--';
-                timerDisplay.className = 'timer-display';
+                socket.emit('get-race-state');
             });
 
             socket.on('mode-changed', (data) => {
@@ -362,21 +340,16 @@
                         statusTitle.textContent = 'Race in Progress';
                         statusSubtitle.textContent = `Current mode: ${getModeText(currentMode)}`;
                     } else {
-                        // After race ended - track unsafe for staff work
+                        // After race ended - track unsafe, ready for next race
                         raceStatusBar.classList.add('race-status-preparing');
-                        statusTitle.textContent = 'Track Unsafe - Danger Mode';
-                        statusSubtitle.textContent = 'Ready to start next race when safe';
+                        statusTitle.textContent = 'Race Session Complete';
+                        statusSubtitle.textContent = 'Next race ready to start';
                     }
                     break;
                 case 'finish':
                     raceStatusBar.classList.add('race-status-finished');
                     statusTitle.textContent = 'Race Finished';
                     statusSubtitle.textContent = 'Cars returning to pit lane';
-                    break;
-                case 'ended':
-                    raceStatusBar.classList.add('race-status-preparing');
-                    statusTitle.textContent = 'Race Session Complete';
-                    statusSubtitle.textContent = 'Ready for next race';
                     break;
             }
         }
@@ -494,7 +467,8 @@
         function updateNextRacePanel(raceState) {
             let targetRace, title;
             
-            if (['preparing', 'ended'].includes(currentMode)) {
+            // Show next race when: preparing mode OR (danger mode with no current race)
+            if (currentMode === 'preparing' || (currentMode === 'danger' && !raceState.currentRace)) {
                 targetRace = raceState.nextRace;
                 title = '📋 Next Race Drivers';
             } else {
@@ -564,8 +538,7 @@
                 safe: 'Safe (Green)',
                 hazard: 'Hazard (Yellow)', 
                 danger: 'Danger (Red)',
-                finish: 'Finish (Checkered)',
-                ended: 'Ended'
+                finish: 'Finish (Checkered)'
             };
             return modeTexts[mode] || 'Unknown';
         }

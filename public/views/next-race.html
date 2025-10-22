@@ -141,8 +141,6 @@
                     
                 case 'safe':
                 case 'hazard':
-                case 'danger':
-                case 'finish':
                     // During active race, show current race name in progress message
                     statusBanner.classList.add('status-racing');
                     
@@ -164,15 +162,52 @@
                     }
                     break;
                     
-                case 'ended':
-                    if (raceState.nextRace && raceState.nextRace.drivers.length > 0) {
+                case 'danger':
+                    // Check if race session has ended (no current race but has next race)
+                    if (!raceState.currentRace && raceState.nextRace && raceState.nextRace.drivers.length > 0) {
+                        // Race session ended, show paddock message
                         statusMessage.textContent = 'Proceed to Paddock!';
                         statusInstruction.textContent = 'Next race drivers, please report to paddock area';
                         statusBanner.classList.add('status-preparing', 'pulse');
                         showRaceName(raceState.nextRace.name);
+                    } else if (raceState.currentRace) {
+                        // Active race in danger mode
+                        statusBanner.classList.add('status-racing');
+                        
+                        if (raceState.nextRace && raceState.nextRace.drivers.length > 0) {
+                            statusMessage.textContent = `${raceState.currentRace.name} - In Progress`;
+                            statusInstruction.textContent = 'Next race drivers, please prepare';
+                            showRaceName(raceState.nextRace.name);
+                        } else {
+                            statusMessage.textContent = 'Race in Progress';
+                            statusInstruction.textContent = 'Current race is underway';
+                            hideRaceName();
+                        }
                     } else {
-                        statusMessage.textContent = 'Race Complete';
-                        statusInstruction.textContent = 'Waiting for next race setup';
+                        // No races at all
+                        statusMessage.textContent = 'Track Unsafe';
+                        statusInstruction.textContent = 'Please wait for race setup';
+                        hideRaceName();
+                    }
+                    break;
+                    
+                case 'finish':
+                    statusBanner.classList.add('status-racing');
+                    
+                    if (raceState.currentRace && raceState.nextRace && raceState.nextRace.drivers.length > 0) {
+                        // Show current race finishing, next race is coming up
+                        statusMessage.textContent = `${raceState.currentRace.name} - Finishing`;
+                        statusInstruction.textContent = 'Next race drivers, please prepare';
+                        showRaceName(raceState.nextRace.name);
+                    } else if (raceState.nextRace && raceState.nextRace.drivers.length > 0) {
+                        // Only next race available
+                        statusMessage.textContent = 'Race Finishing';
+                        statusInstruction.textContent = 'Next race drivers, please prepare';
+                        showRaceName(raceState.nextRace.name);
+                    } else {
+                        // No next race
+                        statusMessage.textContent = 'Race Finishing';
+                        statusInstruction.textContent = 'Current race is ending';
                         hideRaceName();
                     }
                     break;
@@ -242,7 +277,8 @@
         function updateInstructions(raceState) {
             const mode = raceState.mode || 'preparing';
             
-            if (mode === 'ended' && raceState.nextRace && raceState.nextRace.drivers.length > 0) {
+            // Check if race session has ended (danger mode with no current race but has next race)
+            if (mode === 'danger' && !raceState.currentRace && raceState.nextRace && raceState.nextRace.drivers.length > 0) {
                 instructions.innerHTML = `
                     <h3>🏁 Next Race Drivers - Report to Paddock!</h3>
                     <ul>

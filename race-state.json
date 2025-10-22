@@ -2,6 +2,7 @@
   "currentRace": null,
   "nextRace": null,
   "upcomingRaces": [],
+  "mode": "danger",
   "timer": null,
   "raceStartTime": null,
   "raceDurationMs": 600000,
