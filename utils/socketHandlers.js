@@ -129,7 +129,7 @@ function handleAuthentication(data) {
             // Server waits 500ms before responding to incorrect access key
             setTimeout(() => {
                 socket.emit('auth-failure', { message: 'Invalid access key' });
-            }, 500);
+            }, config.AUTH_DELAY_MS);
         }
     } catch (error) {
         console.error('Authentication error:', error);
