@@ -8,7 +8,7 @@
         "name": "sfasdf",
         "carNumber": 1,
         "raceId": "760c1b77-f79f-44db-932c-dc34c1509257",
-        "currentLap": 8,
+        "currentLap": 9,
         "lapTimes": [
           7383,
           4016,
@@ -17,15 +17,19 @@
           471,
           495,
           42863,
-          81117
+          81117,
+          641661,
+          819,
+          785964,
+          6738
         ],
         "bestLapTime": 290,
-        "lastLapTime": 81117,
-        "lastLapTimestamp": 1761213853339,
+        "lastLapTime": 6738,
+        "lastLapTimestamp": 1761215288521,
         "formattedTimes": {
           "bestLap": "0:00.29",
-          "lastLap": "1:21.11",
-          "averageLap": "0:22.45"
+          "lastLap": "0:06.73",
+          "averageLap": "2:14.56"
         }
       },
       {
@@ -33,7 +37,7 @@
         "name": "dafafda",
         "carNumber": 2,
         "raceId": "760c1b77-f79f-44db-932c-dc34c1509257",
-        "currentLap": 7,
+        "currentLap": 5,
         "lapTimes": [
           6171,
           15047,
@@ -41,15 +45,16 @@
           914,
           1246,
           52276,
-          81143
+          81143,
+          1431510
         ],
         "bestLapTime": 914,
-        "lastLapTime": 81143,
-        "lastLapTimestamp": 1761213854390,
+        "lastLapTime": 1431510,
+        "lastLapTimestamp": 1761215285900,
         "formattedTimes": {
           "bestLap": "0:00.91",
-          "lastLap": "1:21.14",
-          "averageLap": "0:24.96"
+          "lastLap": "23:51.51",
+          "averageLap": "3:20.78"
         }
       },
       {
@@ -57,7 +62,7 @@
         "name": "adfadsa",
         "carNumber": 3,
         "raceId": "760c1b77-f79f-44db-932c-dc34c1509257",
-        "currentLap": 23,
+        "currentLap": 22,
         "lapTimes": [
           5790,
           4702,
@@ -81,15 +86,17 @@
           251,
           561,
           3638,
-          81542
+          81542,
+          642131,
+          789299
         ],
         "bestLapTime": 251,
-        "lastLapTime": 81542,
-        "lastLapTimestamp": 1761213855274,
+        "lastLapTime": 789299,
+        "lastLapTimestamp": 1761215286704,
         "formattedTimes": {
           "bestLap": "0:00.25",
-          "lastLap": "1:21.54",
-          "averageLap": "0:07.80"
+          "lastLap": "13:09.29",
+          "averageLap": "1:04.43"
         }
       },
       {
@@ -97,7 +104,7 @@
         "name": "afasdads",
         "carNumber": 4,
         "raceId": "760c1b77-f79f-44db-932c-dc34c1509257",
-        "currentLap": 11,
+        "currentLap": 10,
         "lapTimes": [
           5226,
           3757,
@@ -109,15 +116,17 @@
           462,
           394,
           39124,
-          84048
+          84048,
+          642532,
+          789001
         ],
         "bestLapTime": 377,
-        "lastLapTime": 84048,
-        "lastLapTimestamp": 1761213855874,
+        "lastLapTime": 789001,
+        "lastLapTimestamp": 1761215287407,
         "formattedTimes": {
           "bestLap": "0:00.37",
-          "lastLap": "1:24.04",
-          "averageLap": "0:16.18"
+          "lastLap": "13:09.00",
+          "averageLap": "2:03.81"
         }
       }
     ],
@@ -201,11 +210,11 @@
     "isEditing": false
   },
   "upcomingRaces": [],
-  "mode": "safe",
+  "mode": "finish",
   "timer": {
     "startTime": 1761213671329,
     "durationMs": 600000,
-    "remainingTime": 377501
+    "remainingTime": 0
   },
   "raceStartTime": 1761213671329,
   "raceDurationMs": 600000,

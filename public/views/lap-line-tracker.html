@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🏁 Lap-line Tracker - Beachside Racetrack</title>
+    <title>🏁 Lap-line Tracker - Beachside Racetrack</title>
     <link rel="stylesheet" href="../css/common.css">
     <link rel="stylesheet" href="../css/admin.css">
 </head>
@@ -11,10 +11,10 @@
     <!-- Authentication Modal -->
     <div class="auth-modal" id="auth-modal">
         <div class="auth-form">
-            <h2>🏁 Lap-line Tracker Access</h2>
+            <h2>🏁 Lap-line Tracker Access</h2>
             <p>Enter observer access key</p>
             <input type="password" id="access-key" placeholder="Access Key" autocomplete="off">
-            <button onclick="authenticate()">Login</button>
+            <button id="auth-login-btn">Login</button>
             <div class="auth-error" id="auth-error"></div>
         </div>
     </div>
@@ -22,7 +22,7 @@
     <!-- Orientation Message -->
     <div class="orientation-message" id="orientation-message">
         <div>
-            <h2>🏁“± Rotate Device</h2>
+            <h2>📱 Rotate Device</h2>
             <p>This interface works best in landscape mode</p>
         </div>
     </div>
@@ -31,7 +31,7 @@
     <div class="main-interface" id="main-interface">
         <div class="container">
             <div class="header">
-                <h1>🏁 Lap-line Tracker</h1>
+                <h1>🏁 Lap-line Tracker</h1>
                 <div class="subtitle">Tap car numbers as they cross the line</div>
             </div>
 
@@ -43,7 +43,7 @@
 
             <!-- Instructions -->
             <div class="instructions" id="instructions">
-                <h3>🏁“‹ Instructions</h3>
+                <h3>📋 Instructions</h3>
                 <p id="instruction-text">Tap the car number button each time a car crosses the finish line</p>
             </div>
 
@@ -88,7 +88,10 @@
     <!-- Socket.IO Client -->
     <script src="/socket.io/socket.io.js"></script>
     <script>
-        // Global variables
+    (function () {
+        'use strict';
+
+        // State
         let socket = null;
         let isAuthenticated = false;
         let currentRaceState = null;
@@ -105,7 +108,6 @@
         const raceStatusBar = document.getElementById('race-status-bar');
         const statusTitle = document.getElementById('status-title');
         const statusSubtitle = document.getElementById('status-subtitle');
-        const instructions = document.getElementById('instructions');
         const instructionText = document.getElementById('instruction-text');
         const carButtonsGrid = document.getElementById('car-buttons-grid');
         const totalLapsDisplay = document.getElementById('total-laps');
@@ -113,35 +115,67 @@
         const raceTimeDisplay = document.getElementById('race-time');
         const historyList = document.getElementById('history-list');
         const orientationMessage = document.getElementById('orientation-message');
+        const authLoginBtn = document.getElementById('auth-login-btn');
 
-        // Initialize
+        // Init
         function init() {
-            // Check for saved access key in sessionStorage
+            // Restore saved key
             const savedKey = sessionStorage.getItem('lapLineTrackerAccessKey');
             if (savedKey) {
-                // Auto-connect with saved key
                 initializeSocket(savedKey);
             } else {
-                // Focus on access key input
                 accessKeyInput.focus();
             }
-            
+
+            // Event listeners
             accessKeyInput.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') {
-                    authenticate();
-                }
+                if (e.key === 'Enter') authenticate();
             });
 
-            // Check orientation on mobile devices
+            authLoginBtn.addEventListener('click', authenticate);
+
             checkOrientation();
-            window.addEventListener('orientationchange', () => {
-                setTimeout(checkOrientation, 100);
-            });
+            window.addEventListener('orientationchange', () => setTimeout(checkOrientation, 100));
             window.addEventListener('resize', checkOrientation);
+
+            // Delegate clicks to car buttons (works for buttons created dynamically)
+            carButtonsGrid.addEventListener('click', (e) => {
+                const btn = e.target.closest('.car-button');
+                if (!btn) return;
+                const carNum = parseInt(btn.textContent.trim(), 10);
+                if (!Number.isNaN(carNum)) recordLap(carNum);
+            });
+
+            // Touch handling -- single handler for taps and double-tap prevention
+            let lastTouchEnd = 0;
+            carButtonsGrid.addEventListener('touchend', (e) => {
+                // If interacting with form elements or auth modal, ignore
+                const interactive = (t) => {
+                    const tag = t.tagName || '';
+                    return tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || t.closest('.auth-modal');
+                };
+
+                const now = Date.now();
+
+                // Double-tap prevention for zoom on non-inputs
+                if (now - lastTouchEnd <= 300) {
+                    if (!interactive(e.target)) e.preventDefault();
+                    lastTouchEnd = now;
+                    return;
+                }
+
+                lastTouchEnd = now;
+
+                const btn = e.target.closest('.car-button');
+                if (btn && !interactive(btn)) {
+                    e.preventDefault();
+                    const carNum = parseInt(btn.textContent.trim(), 10);
+                    if (!Number.isNaN(carNum)) recordLap(carNum);
+                }
+            }, { passive: false });
         }
 
         function checkOrientation() {
-            // Show orientation message on small screens in portrait mode
             if (window.innerWidth < 768 && window.innerHeight > window.innerWidth) {
                 orientationMessage.style.display = 'flex';
             } else {
@@ -152,36 +186,27 @@
         // Authentication
         function authenticate() {
             const accessKey = accessKeyInput.value.trim();
-            
             if (!accessKey) {
                 showAuthError('Please enter an access key');
                 return;
             }
-
-            showAuthError(''); // Use showAuthError to properly hide the element
+            showAuthError('');
             initializeSocket(accessKey);
         }
 
         function initializeSocket(accessKey) {
-            // If socket already connected, just re-authenticate
             if (socket && socket.connected) {
-                socket.emit('authenticate', {
-                    interface: 'lap-line-tracker',
-                    accessKey: accessKey
-                });
+                socket.emit('authenticate', { interface: 'lap-line-tracker', accessKey });
                 return;
             }
 
             socket = io();
-            
+
             socket.on('connect', () => {
                 connectionStatus.textContent = '⚡ Connected';
                 connectionStatus.className = 'connected';
-                
-                socket.emit('authenticate', {
-                    interface: 'lap-line-tracker',
-                    accessKey: accessKey
-                });
+                console.log('Socket connected, ID:', socket.id);
+                socket.emit('authenticate', { interface: 'lap-line-tracker', accessKey });
             });
 
             socket.on('disconnect', () => {
@@ -193,18 +218,13 @@
                 isAuthenticated = true;
                 authModal.style.display = 'none';
                 mainInterface.style.display = 'block';
-                
-                // Save access key to sessionStorage for auto-reconnect
                 sessionStorage.setItem('lapLineTrackerAccessKey', accessKey);
-                
                 socket.emit('join-room', 'lap-line-tracker');
                 socket.emit('get-race-state');
             });
 
             socket.on('auth-failure', (data) => {
-                // Remove invalid key from sessionStorage
                 sessionStorage.removeItem('lapLineTrackerAccessKey');
-                
                 setTimeout(() => {
                     showAuthError(data.message || 'Invalid access key');
                     accessKeyInput.value = '';
@@ -212,7 +232,6 @@
                 }, 500);
             });
 
-            // Race state updates
             socket.on('race-state-update', (data) => {
                 currentRaceState = data;
                 updateInterface(data);
@@ -222,7 +241,6 @@
                 updateRaceTimer(data.remainingTime);
             });
 
-            // Lap recording confirmations
             socket.on('lap-recorded', (data) => {
                 console.log('Lap recorded confirmation received:', data);
                 addLapToHistory(data);
@@ -230,7 +248,7 @@
             });
 
             socket.on('error', (data) => {
-                alert('âŒ ' + (data.message || 'An error occurred'));
+                alert('❌ ' + (data.message || 'An error occurred'));
             });
         }
 
@@ -247,7 +265,7 @@
         function updateInterface(raceState) {
             const mode = raceState.mode || 'preparing';
             raceActive = ['safe', 'hazard', 'danger', 'finish'].includes(mode);
-            
+
             updateStatusBar(raceState);
             updateInstructions(raceState);
             updateCarButtons(raceState);
@@ -256,9 +274,8 @@
 
         function updateStatusBar(raceState) {
             const mode = raceState.mode || 'preparing';
-            
             raceStatusBar.className = 'race-status-bar';
-            
+
             switch (mode) {
                 case 'preparing':
                     raceStatusBar.classList.add('race-status-inactive');
@@ -287,7 +304,7 @@
 
         function updateInstructions(raceState) {
             const mode = raceState.mode || 'preparing';
-            
+
             switch (mode) {
                 case 'preparing':
                     instructionText.textContent = 'Tap the car number button each time a car crosses the finish line';
@@ -295,13 +312,13 @@
                 case 'safe':
                 case 'hazard':
                 case 'danger':
-                    instructionText.textContent = '🏁š¨ RACE ACTIVE - Tap car buttons as they cross the lap line';
+                    instructionText.textContent = '🚨 RACE ACTIVE - Tap car buttons as they cross the lap line';
                     break;
                 case 'finish':
-                    instructionText.textContent = '🏁 Race finished - Cars may still complete final laps';
+                    instructionText.textContent = '🏁 Race finished - Cars may still complete final laps';
                     break;
                 case 'ended':
-                    instructionText.textContent = 'â¹ï¸ Lap tracking stopped - Race session complete';
+                    instructionText.textContent = 'ℹ️ Lap tracking stopped - Race session complete';
                     break;
             }
         }
@@ -309,20 +326,19 @@
         function updateCarButtons(raceState) {
             const race = raceState.currentRace;
             carButtons = {};
-            
+
             if (!race || !race.drivers || race.drivers.length === 0) {
                 carButtonsGrid.innerHTML = '<div class="no-laps">No active race</div>';
                 return;
             }
 
-            // Generate buttons for each car
+            // Generate buttons for each car (no inline onclick)
             const buttonsHTML = race.drivers.map(driver => {
                 const carNum = driver.carNumber;
                 return `
                     <button 
                         class="car-button" 
                         id="car-btn-${carNum}"
-                        onclick="recordLap(${carNum})"
                         ${!raceActive ? 'disabled' : ''}
                     >
                         ${carNum}
@@ -341,18 +357,12 @@
 
         function updateStatistics(raceState) {
             const race = raceState.currentRace;
-            
+
             if (race && race.drivers) {
-                // Calculate total laps
-                const totalLaps = race.drivers.reduce((sum, driver) => {
-                    return sum + (driver.currentLap || 0);
-                }, 0);
+                const totalLaps = race.drivers.reduce((sum, driver) => sum + (driver.currentLap || 0), 0);
                 totalLapsDisplay.textContent = totalLaps;
-                
-                // Count active cars (cars with at least 1 lap)
-                const activeCars = race.drivers.filter(driver => 
-                    driver.currentLap && driver.currentLap > 0
-                ).length;
+
+                const activeCars = race.drivers.filter(d => d.currentLap && d.currentLap > 0).length;
                 activeCarsDisplay.textContent = activeCars;
             } else {
                 totalLapsDisplay.textContent = '0';
@@ -365,50 +375,43 @@
                 raceTimeDisplay.textContent = '--:--';
                 return;
             }
-            
+
             const totalSeconds = Math.ceil(remainingTimeMs / 1000);
             const minutes = Math.floor(totalSeconds / 60);
             const seconds = totalSeconds % 60;
-            
+
             raceTimeDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
         }
 
         // Lap recording
         function recordLap(carNumber) {
             console.log('recordLap called for car:', carNumber, 'raceActive:', raceActive);
-            
+
             if (!raceActive) {
                 console.warn('Race not active - lap recording blocked');
                 return;
             }
-            
-            // Prevent double-taps
+
             const button = carButtons[carNumber];
             if (button && button.disabled) {
                 console.log('Button disabled - preventing double-tap');
                 return;
             }
-            
-            // Temporarily disable button
+
             if (button) {
                 button.disabled = true;
-                setTimeout(() => {
-                    button.disabled = false;
-                }, 1000);
+                setTimeout(() => { button.disabled = false; }, 1000);
             }
-            
+
             console.log('Sending record-lap event to server for car:', carNumber);
-            // Send lap recording to server
-            socket.emit('record-lap', { carNumber });
+            if (socket && socket.connected) socket.emit('record-lap', { carNumber });
         }
 
         function animateButtonPress(carNumber) {
             const button = carButtons[carNumber];
             if (button) {
                 button.classList.add('pressed');
-                setTimeout(() => {
-                    button.classList.remove('pressed');
-                }, 300);
+                setTimeout(() => button.classList.remove('pressed'), 300);
             }
         }
 
@@ -416,18 +419,9 @@
             const now = new Date();
             const timeString = now.toLocaleTimeString();
             const lapTime = formatTime(lapData.lapTime);
-            
-            lapHistory.unshift({
-                carNumber: lapData.carNumber,
-                lapTime: lapTime,
-                timestamp: timeString
-            });
-            
-            // Keep only last 10 laps
-            if (lapHistory.length > 10) {
-                lapHistory = lapHistory.slice(0, 10);
-            }
-            
+
+            lapHistory.unshift({ carNumber: lapData.carNumber, lapTime, timestamp: timeString });
+            if (lapHistory.length > 10) lapHistory = lapHistory.slice(0, 10);
             updateLapHistoryDisplay();
         }
 
@@ -436,7 +430,7 @@
                 historyList.innerHTML = '<div class="no-laps">No laps recorded yet</div>';
                 return;
             }
-            
+
             const historyHTML = lapHistory.map((lap, index) => `
                 <div class="lap-entry ${index === 0 ? 'recent' : ''}">
                     <span class="lap-car">Car #${lap.carNumber}</span>
@@ -444,11 +438,11 @@
                     <span class="lap-timestamp">${lap.timestamp}</span>
                 </div>
             `).join('');
-            
+
             historyList.innerHTML = historyHTML;
         }
 
-        // Utility functions
+        // Utility
         function getModeText(mode) {
             const modeTexts = {
                 preparing: 'Preparing',
@@ -463,59 +457,18 @@
 
         function formatTime(timeMs) {
             if (!timeMs || timeMs <= 0) return '--:--';
-            
             const totalMs = Math.round(timeMs);
             const minutes = Math.floor(totalMs / 60000);
             const seconds = Math.floor((totalMs % 60000) / 1000);
             const milliseconds = totalMs % 1000;
-            
             return `${minutes}:${seconds.toString().padStart(2, '0')}.${Math.floor(milliseconds / 10).toString().padStart(2, '0')}`;
         }
 
-        // Touch/click optimization for rapid button presses
-        // Handle touch events properly for mobile while allowing inputs to work
-        let touchHandled = false;
-        
-        document.addEventListener('touchend', (e) => {
-            // Allow inputs and interactive elements to work normally
-            if (e.target.tagName === 'INPUT' || 
-                e.target.tagName === 'SELECT' || 
-                e.target.tagName === 'TEXTAREA' ||
-                e.target.closest('.auth-modal')) {
-                return; // Let the browser handle these normally
-            }
-            
-            // Handle car button taps directly via touch
-            if (e.target.classList.contains('car-button')) {
-                e.preventDefault(); // Prevent the click event from also firing
-                
-                // Extract car number from button
-                const carNum = parseInt(e.target.textContent.trim());
-                if (!isNaN(carNum)) {
-                    recordLap(carNum);
-                }
-                touchHandled = true;
-            }
-        }, { passive: false });
-        
-        // Prevent zoom on double-tap for non-input elements
-        let lastTouchEnd = 0;
-        document.addEventListener('touchend', (e) => {
-            const now = Date.now();
-            if (now - lastTouchEnd <= 300) {
-                // Double tap detected - prevent zoom
-                if (e.target.tagName !== 'INPUT' && 
-                    e.target.tagName !== 'SELECT' && 
-                    e.target.tagName !== 'TEXTAREA' &&
-                    !e.target.closest('.auth-modal')) {
-                    e.preventDefault();
-                }
-            }
-            lastTouchEnd = now;
-        }, { passive: false });
-
-        // Initialize
+        // Start
         init();
+
+        // Expose nothing to global scope intentionally
+    })();
     </script>
 </body>
 </html>
