@@ -1,13 +1,45 @@
 {
   "currentRace": {
-    "id": "b5990c30-3740-43a6-a04c-d9a92b3b87d4",
-    "name": "dada",
+    "id": "0ef846be-f5fb-425d-9517-e115d47d5412",
+    "name": "In lk",
     "drivers": [
       {
-        "id": "ecae7e59-8fab-483d-8eba-e574780a3900",
-        "name": "ada",
+        "id": "88220895-9a97-4c73-b86b-5b1e60c4e700",
+        "name": "Jj",
         "carNumber": 1,
-        "raceId": "b5990c30-3740-43a6-a04c-d9a92b3b87d4",
+        "raceId": "0ef846be-f5fb-425d-9517-e115d47d5412",
+        "currentLap": 0,
+        "lapTimes": [],
+        "bestLapTime": null,
+        "lastLapTime": null,
+        "lastLapTimestamp": null,
+        "formattedTimes": {
+          "bestLap": "--:--",
+          "lastLap": "--:--",
+          "averageLap": "--:--"
+        }
+      },
+      {
+        "id": "d1f3d068-57d4-4adc-8171-52b2ae3e8974",
+        "name": "Det gf hg ja k",
+        "carNumber": 2,
+        "raceId": "0ef846be-f5fb-425d-9517-e115d47d5412",
+        "currentLap": 0,
+        "lapTimes": [],
+        "bestLapTime": null,
+        "lastLapTime": null,
+        "lastLapTimestamp": null,
+        "formattedTimes": {
+          "bestLap": "--:--",
+          "lastLap": "--:--",
+          "averageLap": "--:--"
+        }
+      },
+      {
+        "id": "c7b71f76-41c2-4383-9d33-a74bba2871c7",
+        "name": "Jj jk",
+        "carNumber": 3,
+        "raceId": "0ef846be-f5fb-425d-9517-e115d47d5412",
         "currentLap": 0,
         "lapTimes": [],
         "bestLapTime": null,
@@ -20,20 +52,20 @@
         }
       }
     ],
-    "createdAt": "2025-10-22T09:30:22.316Z",
-    "startedAt": "2025-10-23T07:08:18.694Z",
+    "createdAt": "2025-10-23T09:11:35.429Z",
+    "startedAt": "2025-10-23T09:44:37.675Z",
     "endedAt": null,
     "isEditing": false
   },
   "nextRace": null,
   "upcomingRaces": [],
-  "mode": "finish",
+  "mode": "safe",
   "timer": {
-    "startTime": 1761203298694,
+    "startTime": 1761212677674,
     "durationMs": 600000,
-    "remainingTime": 0
+    "remainingTime": 282469
   },
-  "raceStartTime": 1761203298694,
+  "raceStartTime": 1761212677674,
   "raceDurationMs": 600000,
-  "_autoFinishOldMode": "safe"
+  "_autoFinishOldMode": null
 }

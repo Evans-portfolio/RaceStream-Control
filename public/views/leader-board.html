@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🏁 Race Leaderboard - Beachside Racetrack</title>
+    <title>🏁 Race Leaderboard - Beachside Racetrack</title>
     <link rel="stylesheet" href="../css/common.css">
     <link rel="stylesheet" href="../css/display.css">
 </head>
@@ -11,7 +11,7 @@
     <button class="fullscreen-btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
     
     <div class="header">
-        <h1>🏁 Race Leaderboard</h1>
+        <h1>🏁 Race Leaderboard</h1>
     </div>
 
     <div class="race-info">
@@ -38,7 +38,7 @@
         
         <div id="drivers-list">
             <div class="no-race">
-                <div>🏎️</div>
+                <div>🏁Žï¸</div>
                 <div>No active race</div>
                 <div>Waiting for next race session...</div>
             </div>
@@ -122,7 +122,7 @@
             if (!raceState.currentRace || !raceState.currentRace.drivers || raceState.currentRace.drivers.length === 0) {
                 driversList.innerHTML = `
                     <div class="no-race">
-                        <div>🏎️</div>
+                        <div>🏁Žï¸</div>
                         <div>No active race</div>
                         <div>Waiting for next race session...</div>
                     </div>
@@ -225,6 +225,42 @@
 
         // Request initial race state when page loads
         socket.emit('get-race-state');
+
+        // Mobile browser optimization: Handle page visibility changes
+        // Mobile browsers pause JavaScript when tab is inactive
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                // Page became visible again - refresh the race state
+                console.log('Page visible again - requesting fresh race state');
+                socket.emit('get-race-state');
+            }
+        });
+
+        // Handle page returning from background (iOS/Android)
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted) {
+                // Page was restored from back/forward cache
+                console.log('Page restored from cache - requesting fresh race state');
+                socket.emit('get-race-state');
+            }
+        });
+
+        // Handle window focus (additional safety for mobile)
+        window.addEventListener('focus', () => {
+            console.log('Window focused - ensuring connection');
+            if (!socket.connected) {
+                socket.connect();
+            } else {
+                socket.emit('get-race-state');
+            }
+        });
+
+        // Periodic refresh for mobile browsers (every 5 seconds when visible)
+        setInterval(() => {
+            if (!document.hidden && socket.connected) {
+                socket.emit('get-race-state');
+            }
+        }, 5000);
     </script>
 </body>
 </html>
