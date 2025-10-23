@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🏁 Lap-line Tracker - Beachside Racetrack</title>
+    <title>🏁 Lap-line Tracker - Beachside Racetrack</title>
     <link rel="stylesheet" href="../css/common.css">
     <link rel="stylesheet" href="../css/admin.css">
 </head>
@@ -11,7 +11,7 @@
     <!-- Authentication Modal -->
     <div class="auth-modal" id="auth-modal">
         <div class="auth-form">
-            <h2>🏁 Lap-line Tracker Access</h2>
+            <h2>🏁 Lap-line Tracker Access</h2>
             <p>Enter observer access key</p>
             <input type="password" id="access-key" placeholder="Access Key" autocomplete="off">
             <button onclick="authenticate()">Login</button>
@@ -22,7 +22,7 @@
     <!-- Orientation Message -->
     <div class="orientation-message" id="orientation-message">
         <div>
-            <h2>📱 Rotate Device</h2>
+            <h2>🏁“± Rotate Device</h2>
             <p>This interface works best in landscape mode</p>
         </div>
     </div>
@@ -31,7 +31,7 @@
     <div class="main-interface" id="main-interface">
         <div class="container">
             <div class="header">
-                <h1>🏁 Lap-line Tracker</h1>
+                <h1>🏁 Lap-line Tracker</h1>
                 <div class="subtitle">Tap car numbers as they cross the line</div>
             </div>
 
@@ -43,7 +43,7 @@
 
             <!-- Instructions -->
             <div class="instructions" id="instructions">
-                <h3>📋 Instructions</h3>
+                <h3>🏁“‹ Instructions</h3>
                 <p id="instruction-text">Tap the car number button each time a car crosses the finish line</p>
             </div>
 
@@ -224,12 +224,13 @@
 
             // Lap recording confirmations
             socket.on('lap-recorded', (data) => {
+                console.log('Lap recorded confirmation received:', data);
                 addLapToHistory(data);
                 animateButtonPress(data.carNumber);
             });
 
             socket.on('error', (data) => {
-                alert('❌ ' + (data.message || 'An error occurred'));
+                alert('âŒ ' + (data.message || 'An error occurred'));
             });
         }
 
@@ -294,13 +295,13 @@
                 case 'safe':
                 case 'hazard':
                 case 'danger':
-                    instructionText.textContent = '🚨 RACE ACTIVE - Tap car buttons as they cross the lap line';
+                    instructionText.textContent = '🏁š¨ RACE ACTIVE - Tap car buttons as they cross the lap line';
                     break;
                 case 'finish':
-                    instructionText.textContent = '🏁 Race finished - Cars may still complete final laps';
+                    instructionText.textContent = '🏁 Race finished - Cars may still complete final laps';
                     break;
                 case 'ended':
-                    instructionText.textContent = 'ℹ️ Lap tracking stopped - Race session complete';
+                    instructionText.textContent = 'â¹ï¸ Lap tracking stopped - Race session complete';
                     break;
             }
         }
@@ -374,13 +375,17 @@
 
         // Lap recording
         function recordLap(carNumber) {
+            console.log('recordLap called for car:', carNumber, 'raceActive:', raceActive);
+            
             if (!raceActive) {
+                console.warn('Race not active - lap recording blocked');
                 return;
             }
             
             // Prevent double-taps
             const button = carButtons[carNumber];
             if (button && button.disabled) {
+                console.log('Button disabled - preventing double-tap');
                 return;
             }
             
@@ -392,6 +397,7 @@
                 }, 1000);
             }
             
+            console.log('Sending record-lap event to server for car:', carNumber);
             // Send lap recording to server
             socket.emit('record-lap', { carNumber });
         }
@@ -467,8 +473,10 @@
         }
 
         // Touch/click optimization for rapid button presses
-        // Only prevent default on car buttons to avoid zoom, but allow inputs to work
-        document.addEventListener('touchstart', (e) => {
+        // Handle touch events properly for mobile while allowing inputs to work
+        let touchHandled = false;
+        
+        document.addEventListener('touchend', (e) => {
             // Allow inputs and interactive elements to work normally
             if (e.target.tagName === 'INPUT' || 
                 e.target.tagName === 'SELECT' || 
@@ -477,11 +485,33 @@
                 return; // Let the browser handle these normally
             }
             
-            // Prevent zoom on double-tap for car buttons and general UI
-            if (e.target.classList.contains('car-button') || 
-                e.target.tagName === 'BUTTON') {
-                e.preventDefault();
+            // Handle car button taps directly via touch
+            if (e.target.classList.contains('car-button')) {
+                e.preventDefault(); // Prevent the click event from also firing
+                
+                // Extract car number from button
+                const carNum = parseInt(e.target.textContent.trim());
+                if (!isNaN(carNum)) {
+                    recordLap(carNum);
+                }
+                touchHandled = true;
             }
+        }, { passive: false });
+        
+        // Prevent zoom on double-tap for non-input elements
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', (e) => {
+            const now = Date.now();
+            if (now - lastTouchEnd <= 300) {
+                // Double tap detected - prevent zoom
+                if (e.target.tagName !== 'INPUT' && 
+                    e.target.tagName !== 'SELECT' && 
+                    e.target.tagName !== 'TEXTAREA' &&
+                    !e.target.closest('.auth-modal')) {
+                    e.preventDefault();
+                }
+            }
+            lastTouchEnd = now;
         }, { passive: false });
 
         // Initialize

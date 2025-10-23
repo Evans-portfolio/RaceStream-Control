@@ -1,29 +1,140 @@
 {
   "currentRace": {
-    "id": "0ef846be-f5fb-425d-9517-e115d47d5412",
-    "name": "In lk",
+    "id": "760c1b77-f79f-44db-932c-dc34c1509257",
+    "name": "Formula 1 drivers for the 2025 season",
     "drivers": [
       {
-        "id": "88220895-9a97-4c73-b86b-5b1e60c4e700",
-        "name": "Jj",
+        "id": "fb0c2d78-8ee1-4acb-9bdf-cbad70771866",
+        "name": "sfasdf",
         "carNumber": 1,
-        "raceId": "0ef846be-f5fb-425d-9517-e115d47d5412",
-        "currentLap": 0,
-        "lapTimes": [],
-        "bestLapTime": null,
-        "lastLapTime": null,
-        "lastLapTimestamp": null,
+        "raceId": "760c1b77-f79f-44db-932c-dc34c1509257",
+        "currentLap": 8,
+        "lapTimes": [
+          7383,
+          4016,
+          290,
+          42981,
+          471,
+          495,
+          42863,
+          81117
+        ],
+        "bestLapTime": 290,
+        "lastLapTime": 81117,
+        "lastLapTimestamp": 1761213853339,
         "formattedTimes": {
-          "bestLap": "--:--",
-          "lastLap": "--:--",
-          "averageLap": "--:--"
+          "bestLap": "0:00.29",
+          "lastLap": "1:21.11",
+          "averageLap": "0:22.45"
         }
       },
       {
-        "id": "d1f3d068-57d4-4adc-8171-52b2ae3e8974",
-        "name": "Det gf hg ja k",
+        "id": "bd5cc4ea-5534-4165-a46e-cf524dd3be33",
+        "name": "dafafda",
         "carNumber": 2,
-        "raceId": "0ef846be-f5fb-425d-9517-e115d47d5412",
+        "raceId": "760c1b77-f79f-44db-932c-dc34c1509257",
+        "currentLap": 7,
+        "lapTimes": [
+          6171,
+          15047,
+          17960,
+          914,
+          1246,
+          52276,
+          81143
+        ],
+        "bestLapTime": 914,
+        "lastLapTime": 81143,
+        "lastLapTimestamp": 1761213854390,
+        "formattedTimes": {
+          "bestLap": "0:00.91",
+          "lastLap": "1:21.14",
+          "averageLap": "0:24.96"
+        }
+      },
+      {
+        "id": "4af70041-4617-4eeb-b741-ec1af9081984",
+        "name": "adfadsa",
+        "carNumber": 3,
+        "raceId": "760c1b77-f79f-44db-932c-dc34c1509257",
+        "currentLap": 23,
+        "lapTimes": [
+          5790,
+          4702,
+          35738,
+          2431,
+          1099,
+          8763,
+          24643,
+          636,
+          936,
+          731,
+          1038,
+          1104,
+          680,
+          710,
+          719,
+          1731,
+          730,
+          650,
+          569,
+          251,
+          561,
+          3638,
+          81542
+        ],
+        "bestLapTime": 251,
+        "lastLapTime": 81542,
+        "lastLapTimestamp": 1761213855274,
+        "formattedTimes": {
+          "bestLap": "0:00.25",
+          "lastLap": "1:21.54",
+          "averageLap": "0:07.80"
+        }
+      },
+      {
+        "id": "9388ed55-00fe-4e69-b745-5eae3cbacb7e",
+        "name": "afasdads",
+        "carNumber": 4,
+        "raceId": "760c1b77-f79f-44db-932c-dc34c1509257",
+        "currentLap": 11,
+        "lapTimes": [
+          5226,
+          3757,
+          36482,
+          7228,
+          377,
+          389,
+          587,
+          462,
+          394,
+          39124,
+          84048
+        ],
+        "bestLapTime": 377,
+        "lastLapTime": 84048,
+        "lastLapTimestamp": 1761213855874,
+        "formattedTimes": {
+          "bestLap": "0:00.37",
+          "lastLap": "1:24.04",
+          "averageLap": "0:16.18"
+        }
+      }
+    ],
+    "createdAt": "2025-10-23T09:59:42.353Z",
+    "startedAt": "2025-10-23T10:01:11.329Z",
+    "endedAt": null,
+    "isEditing": false
+  },
+  "nextRace": {
+    "id": "ac185c6d-9186-4bd5-9407-cebe9270ed2d",
+    "name": "sunday race",
+    "drivers": [
+      {
+        "id": "3266045c-4908-4288-8258-3a699fe1654a",
+        "name": "asdfsadfa",
+        "carNumber": 1,
+        "raceId": "ac185c6d-9186-4bd5-9407-cebe9270ed2d",
         "currentLap": 0,
         "lapTimes": [],
         "bestLapTime": null,
@@ -36,10 +147,42 @@
         }
       },
       {
-        "id": "c7b71f76-41c2-4383-9d33-a74bba2871c7",
-        "name": "Jj jk",
+        "id": "55b357a1-5dfe-44f0-b9a0-733d795532f9",
+        "name": "afadfa",
+        "carNumber": 2,
+        "raceId": "ac185c6d-9186-4bd5-9407-cebe9270ed2d",
+        "currentLap": 0,
+        "lapTimes": [],
+        "bestLapTime": null,
+        "lastLapTime": null,
+        "lastLapTimestamp": null,
+        "formattedTimes": {
+          "bestLap": "--:--",
+          "lastLap": "--:--",
+          "averageLap": "--:--"
+        }
+      },
+      {
+        "id": "c868014d-b017-4bbc-b269-4cb17cdc2488",
+        "name": "adfadf",
         "carNumber": 3,
-        "raceId": "0ef846be-f5fb-425d-9517-e115d47d5412",
+        "raceId": "ac185c6d-9186-4bd5-9407-cebe9270ed2d",
+        "currentLap": 0,
+        "lapTimes": [],
+        "bestLapTime": null,
+        "lastLapTime": null,
+        "lastLapTimestamp": null,
+        "formattedTimes": {
+          "bestLap": "--:--",
+          "lastLap": "--:--",
+          "averageLap": "--:--"
+        }
+      },
+      {
+        "id": "05d15d23-1fd8-4850-aa38-6b56464027e7",
+        "name": "adfad",
+        "carNumber": 4,
+        "raceId": "ac185c6d-9186-4bd5-9407-cebe9270ed2d",
         "currentLap": 0,
         "lapTimes": [],
         "bestLapTime": null,
@@ -52,20 +195,19 @@
         }
       }
     ],
-    "createdAt": "2025-10-23T09:11:35.429Z",
-    "startedAt": "2025-10-23T09:44:37.675Z",
+    "createdAt": "2025-10-23T09:59:52.673Z",
+    "startedAt": null,
     "endedAt": null,
     "isEditing": false
   },
-  "nextRace": null,
   "upcomingRaces": [],
   "mode": "safe",
   "timer": {
-    "startTime": 1761212677674,
+    "startTime": 1761213671329,
     "durationMs": 600000,
-    "remainingTime": 282469
+    "remainingTime": 377501
   },
-  "raceStartTime": 1761212677674,
+  "raceStartTime": 1761213671329,
   "raceDurationMs": 600000,
   "_autoFinishOldMode": null
 }
