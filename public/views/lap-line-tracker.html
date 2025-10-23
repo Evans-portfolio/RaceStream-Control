@@ -13,7 +13,7 @@
         <div class="auth-form">
             <h2>🏁 Lap-line Tracker Access</h2>
             <p>Enter observer access key</p>
-            <input type="password" id="access-key" placeholder="Access Key" autocomplete="off" autofocus>
+            <input type="password" id="access-key" placeholder="Access Key" autocomplete="off">
             <button onclick="authenticate()">Login</button>
             <div class="auth-error" id="auth-error"></div>
         </div>
@@ -141,12 +141,6 @@
         }
 
         function checkOrientation() {
-            // Don't show orientation message if not authenticated yet
-            if (!isAuthenticated) {
-                orientationMessage.style.display = 'none';
-                return;
-            }
-            
             // Show orientation message on small screens in portrait mode
             if (window.innerWidth < 768 && window.innerHeight > window.innerWidth) {
                 orientationMessage.style.display = 'flex';
@@ -211,10 +205,11 @@
                 // Remove invalid key from sessionStorage
                 sessionStorage.removeItem('lapLineTrackerAccessKey');
                 
-                // Server already waited 500ms before sending this
-                showAuthError(data.message || 'Invalid access key');
-                accessKeyInput.value = '';
-                accessKeyInput.focus();
+                setTimeout(() => {
+                    showAuthError(data.message || 'Invalid access key');
+                    accessKeyInput.value = '';
+                    accessKeyInput.focus();
+                }, 500);
             });
 
             // Race state updates
@@ -305,7 +300,7 @@
                     instructionText.textContent = '🏁 Race finished - Cars may still complete final laps';
                     break;
                 case 'ended':
-                    instructionText.textContent = '⏹️ Lap tracking stopped - Race session complete';
+                    instructionText.textContent = 'ℹ️ Lap tracking stopped - Race session complete';
                     break;
             }
         }
@@ -472,8 +467,21 @@
         }
 
         // Touch/click optimization for rapid button presses
+        // Only prevent default on car buttons to avoid zoom, but allow inputs to work
         document.addEventListener('touchstart', (e) => {
-            e.preventDefault(); // Prevent zoom on double-tap
+            // Allow inputs and interactive elements to work normally
+            if (e.target.tagName === 'INPUT' || 
+                e.target.tagName === 'SELECT' || 
+                e.target.tagName === 'TEXTAREA' ||
+                e.target.closest('.auth-modal')) {
+                return; // Let the browser handle these normally
+            }
+            
+            // Prevent zoom on double-tap for car buttons and general UI
+            if (e.target.classList.contains('car-button') || 
+                e.target.tagName === 'BUTTON') {
+                e.preventDefault();
+            }
         }, { passive: false });
 
         // Initialize

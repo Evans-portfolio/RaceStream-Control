@@ -1,0 +1,238 @@
+/* ========================================
+   OPTIONAL MOBILE TOUCH ENHANCEMENTS
+   Add these to admin.css for better mobile experience
+   ======================================== */
+
+/* Improve touch responsiveness and prevent zoom issues */
+.car-button,
+.lap-button,
+.flag-btn,
+.mode-btn {
+    touch-action: manipulation; /* Disables double-tap zoom for these buttons */
+    -webkit-tap-highlight-color: rgba(255, 255, 255, 0.3); /* Visual feedback on tap */
+}
+
+/* Ensure inputs work properly on touch devices */
+input,
+select,
+textarea {
+    touch-action: auto; /* Allows normal touch behavior */
+    -webkit-tap-highlight-color: rgba(76, 175, 80, 0.2);
+}
+
+/* Better active state for touch feedback */
+.car-button:active {
+    transform: scale(0.95) !important;
+    transition: transform 0.1s ease;
+}
+
+.lap-button:active {
+    transform: scale(0.95) !important;
+    transition: transform 0.1s ease;
+}
+
+/* Ensure buttons are easily tappable on mobile */
+@media (max-width: 768px) {
+    /* Minimum touch target size of 44x44px (Apple HIG recommendation) */
+    button,
+    .car-button,
+    .lap-button,
+    .flag-btn,
+    .mode-btn {
+        min-height: 44px;
+        min-width: 44px;
+    }
+    
+    /* Larger touch targets for primary buttons */
+    .car-button {
+        min-height: 100px; /* Override to ensure comfortable tapping */
+        font-size: 1.8rem;
+    }
+    
+    /* Ensure adequate spacing between tappable elements */
+    .car-buttons-grid {
+        gap: 16px; /* Increased from 12px */
+    }
+    
+    .lap-buttons-grid {
+        gap: 16px; /* Increased from default */
+    }
+    
+    /* Improve input field usability on mobile */
+    input,
+    select,
+    textarea {
+        font-size: 16px; /* Prevents zoom on focus in iOS Safari */
+        min-height: 44px;
+        padding: 12px 16px;
+    }
+    
+    /* Better modal experience on mobile */
+    .auth-modal .auth-form {
+        width: 90%;
+        max-width: 400px;
+    }
+    
+    .auth-modal input {
+        font-size: 16px; /* Prevents iOS zoom */
+        padding: 14px;
+    }
+}
+
+/* Prevent text selection on buttons during rapid tapping */
+.car-button,
+.lap-button,
+.flag-btn,
+.mode-btn {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
+/* Allow text selection in inputs */
+input,
+textarea {
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
+}
+
+/* Smooth scrolling for mobile */
+.races-list,
+.drivers-list,
+.lap-history {
+    -webkit-overflow-scrolling: touch; /* iOS momentum scrolling */
+}
+
+/* Better focus states for accessibility */
+@media (hover: none) {
+    /* Only apply on touch devices */
+    button:focus,
+    input:focus,
+    select:focus {
+        outline: 3px solid rgba(76, 175, 80, 0.5);
+        outline-offset: 2px;
+    }
+}
+
+/* Prevent layout shift when virtual keyboard appears */
+@media (max-width: 768px) {
+    body {
+        position: fixed;
+        width: 100%;
+        overflow-y: auto;
+    }
+    
+    .container {
+        min-height: 100vh;
+        padding-bottom: 100px; /* Extra space for keyboard */
+    }
+}
+
+/* Improve disabled button appearance on touch devices */
+button:disabled,
+.car-button:disabled,
+.lap-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    touch-action: none; /* Prevent any interaction */
+}
+
+/* Better visual feedback for pressed state */
+.car-button.pressed,
+.lap-button.pressed {
+    animation: buttonPress 0.3s ease;
+}
+
+@keyframes buttonPress {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(0.92);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Ensure fullscreen mode works well */
+@media (max-width: 768px) {
+    .fullscreen-btn {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 1000;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: rgba(76, 175, 80, 0.9);
+        border: none;
+        color: white;
+        font-size: 24px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        touch-action: manipulation;
+    }
+}
+
+/* Optimize for landscape orientation on tablets */
+@media (min-width: 769px) and (max-width: 1024px) and (orientation: landscape) {
+    .car-button {
+        min-height: 100px;
+        font-size: 1.6rem;
+    }
+    
+    .car-buttons-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+    }
+}
+
+/* iOS specific fixes */
+@supports (-webkit-touch-callout: none) {
+    /* iOS Safari specific */
+    input,
+    select,
+    textarea {
+        font-size: 16px; /* Prevents zoom on focus */
+    }
+    
+    /* Fix iOS button appearance */
+    button {
+        -webkit-appearance: none;
+        appearance: none;
+    }
+}
+
+/* Android Chrome specific optimizations */
+@media screen and (-webkit-min-device-pixel-ratio: 0) and (min-resolution: .001dpcm) {
+    /* Android-specific styles if needed */
+    .car-button {
+        /* Android Chrome renders shadows differently */
+        box-shadow: 0 4px 16px rgba(25, 118, 210, 0.35);
+    }
+}
+
+/* High contrast mode for better visibility */
+@media (prefers-contrast: high) {
+    .car-button,
+    .lap-button {
+        border-width: 3px;
+    }
+    
+    button:focus,
+    input:focus {
+        outline-width: 4px;
+    }
+}
+
+/* Reduce motion for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

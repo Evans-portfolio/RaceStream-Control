@@ -1,14 +1,13 @@
 {
-  "currentRace": null,
-  "nextRace": {
-    "id": "76751678-ae15-4ea6-ae76-5c35eab33c91",
-    "name": "nana",
+  "currentRace": {
+    "id": "b5990c30-3740-43a6-a04c-d9a92b3b87d4",
+    "name": "dada",
     "drivers": [
       {
-        "id": "c356fd5a-6427-4b0a-a73e-baf0016856cc",
-        "name": "adfadf",
+        "id": "ecae7e59-8fab-483d-8eba-e574780a3900",
+        "name": "ada",
         "carNumber": 1,
-        "raceId": "76751678-ae15-4ea6-ae76-5c35eab33c91",
+        "raceId": "b5990c30-3740-43a6-a04c-d9a92b3b87d4",
         "currentLap": 0,
         "lapTimes": [],
         "bestLapTime": null,
@@ -21,42 +20,20 @@
         }
       }
     ],
-    "createdAt": "2025-10-22T09:30:09.469Z",
-    "startedAt": null,
+    "createdAt": "2025-10-22T09:30:22.316Z",
+    "startedAt": "2025-10-23T07:08:18.694Z",
     "endedAt": null,
     "isEditing": false
   },
-  "upcomingRaces": [
-    {
-      "id": "b5990c30-3740-43a6-a04c-d9a92b3b87d4",
-      "name": "dada",
-      "drivers": [
-        {
-          "id": "ecae7e59-8fab-483d-8eba-e574780a3900",
-          "name": "ada",
-          "carNumber": 1,
-          "raceId": "b5990c30-3740-43a6-a04c-d9a92b3b87d4",
-          "currentLap": 0,
-          "lapTimes": [],
-          "bestLapTime": null,
-          "lastLapTime": null,
-          "lastLapTimestamp": null,
-          "formattedTimes": {
-            "bestLap": "--:--",
-            "lastLap": "--:--",
-            "averageLap": "--:--"
-          }
-        }
-      ],
-      "createdAt": "2025-10-22T09:30:22.316Z",
-      "startedAt": null,
-      "endedAt": null,
-      "isEditing": false
-    }
-  ],
-  "mode": "danger",
-  "timer": null,
-  "raceStartTime": null,
+  "nextRace": null,
+  "upcomingRaces": [],
+  "mode": "finish",
+  "timer": {
+    "startTime": 1761203298694,
+    "durationMs": 600000,
+    "remainingTime": 0
+  },
+  "raceStartTime": 1761203298694,
   "raceDurationMs": 600000,
-  "_autoFinishOldMode": null
+  "_autoFinishOldMode": "safe"
 }
