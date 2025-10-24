@@ -36,14 +36,6 @@ const config = {
     HAZARD: 'hazard',       // Yellow flag - caution
     DANGER: 'danger',       // Red flag - stop (also default when no race)
     FINISH: 'finish'        // Chequered flag - race over
-  },
-  
-  // Flag display colors
-  FLAG_COLORS: {
-    safe: '#4CAF50',      // Green
-    hazard: '#FFC107',    // Yellow  
-    danger: '#F44336',    // Red
-    finish: 'checkered'   // Black and white pattern
   }
 };
 
