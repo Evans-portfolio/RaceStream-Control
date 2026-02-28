@@ -1,4 +1,4 @@
-# 🏁 Beachside Racetrack Management System
+# 🏁 RaceStream Control Management System
 
 A real-time race management and display system built with Node.js, Express, and Socket.IO. This system provides comprehensive race management with multiple interfaces for staff and real-time public displays.
 
@@ -35,7 +35,7 @@ A real-time race management and display system built with Node.js, Express, and 
 
 ```bash
 git clone https://gitea.kood.tech/evanschepkwony1/racetrack
-cd beachside-racetrack
+cd racestream-control
 ```
 
 ### 2. Install Dependencies
@@ -101,7 +101,7 @@ This will show the main index page with links to all interfaces.
 ## 📁 Project Structure
 
 ```
-beachside-racetrack/
+racestream-control/
 │
 ├── server.js                 # Main server entry point
 ├── package.json              # Project dependencies

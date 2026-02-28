@@ -1,4 +1,4 @@
-// Beachside Racetrack Server
+// RaceStream Control Server
 // Main server file with Express and Socket.IO
 
 const express = require('express');
@@ -129,7 +129,7 @@ setInterval(() => {
 // Start server
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
-  console.log('🏁 Beachside Racetrack System Started');
+  console.log('🏁 RaceStream Control System Started');
   console.log(`📡 Server running on port ${PORT}`);
   console.log(`🌐 Access the system at: http://localhost:${PORT}`);
   console.log(`⚡ Environment: ${process.env.NODE_ENV || 'development'}`);

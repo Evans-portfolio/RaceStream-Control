@@ -1,4 +1,4 @@
-// Configuration settings for Beachside Racetrack System
+// Configuration settings for RaceStream Control System
 
 const config = {
   // Race timing configuration

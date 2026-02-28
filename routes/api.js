@@ -1,4 +1,4 @@
-// api.js - REST API endpoints for Beachside Racetrack system
+// api.js - REST API endpoints for RaceStream Control system
 
 const express = require('express');
 const router = express.Router();
