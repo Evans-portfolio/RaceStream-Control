@@ -1,6 +1,18 @@
-# 🏁 RaceStream Control Management System
+# RaceStream Control
 
-A real-time race management and display system built with Node.js, Express, and Socket.IO. This system provides comprehensive race management with multiple interfaces for staff and real-time public displays.
+**Node.js · Express · Socket.IO**
+
+Race staff register drivers, record laps and control race flags. Socket.IO sends updates to public displays so spectators can follow lap times and see who races next.
+
+*The screenshots use fictional demo data.*
+
+## Compare lap times and gaps on the leaderboard
+
+![Compare lap times and gaps on the leaderboard](screenshots/results.png)
+
+## Check the next heat and car assignments
+
+![Check the next heat and car assignments](screenshots/grid.png)
 
 ## 🎯 Features
 
